@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Instrument_Sans, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 import { LanguageProvider } from "@/context/LanguageContext";
@@ -11,7 +11,10 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { LanguageModal } from "@/components/LanguageSwitcher";
 import { SITE_URL } from "@/lib/siteUrl";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+// Instrument Sans for the interface, a mono for rates, distances and dates.
+// Indian scripts fall through to the system fonts listed in tailwind.config.js.
+const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
   // Makes the icon and Open Graph addresses absolute, which is what a link preview needs to fetch them.
@@ -21,7 +24,7 @@ export const metadata: Metadata = {
   keywords: "farm equipment rental, tractor rental, harvester rental, agri machinery India",
   openGraph: {
     title: "FarmRent — Farm Equipment Rental",
-    description: "India's #1 agri-equipment marketplace. Rent tractors, harvesters & more near you.",
+    description: "Rent tractors, harvesters and tillers by the day from owners near your village.",
     type: "website",
   },
   manifest: "/manifest.webmanifest",
@@ -42,7 +45,7 @@ export const viewport: Viewport = {
   // Pinch-zoom stays available on purpose — capping it locks out anyone who needs to magnify.
   maximumScale: 5,
   userScalable: true,
-  themeColor: "#2E7D32",
+  themeColor: "#f7f4ee",
 };
 
 export default function RootLayout({
@@ -50,7 +53,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} font-sans antialiased`} suppressHydrationWarning>
+      <body className={`${sans.variable} ${mono.variable} font-sans antialiased`} suppressHydrationWarning>
         <LanguageProvider>
           <AuthProvider>
             <LanguageModal />

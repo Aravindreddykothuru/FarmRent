@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Tractor, Loader2, Eye, EyeOff, Shield, Zap, Star, Mail, Lock, AlertCircle, Smartphone, KeyRound } from 'lucide-react';
+import { Tractor, Loader2, Eye, EyeOff, ShieldCheck, Navigation, Languages, Mail, Lock, AlertCircle, Smartphone, KeyRound, IndianRupee } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -56,10 +56,10 @@ function LoginForm() {
     };
 
     const FEATURES = [
-        { icon: Tractor, text: t('auth.feature1') },
-        { icon: Zap,     text: t('auth.feature2') },
-        { icon: Shield,  text: t('auth.feature3') },
-        { icon: Star,    text: t('auth.feature4') },
+        { icon: Tractor,     text: t('auth.feature1') },
+        { icon: Navigation,  text: t('auth.feature2') },
+        { icon: ShieldCheck, text: t('auth.feature3') },
+        { icon: Languages,   text: t('auth.feature4') },
     ];
 
     const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginFormValues>({
@@ -76,94 +76,67 @@ function LoginForm() {
         }
     };
 
+    // Shared control styles. Every control keeps the 48px / 16px floor: farmers on phones, often over rural 3G.
+    const labelCls = 'mb-2 flex items-center gap-2 text-base font-medium text-ink';
+    const inputCls = (bad: boolean) =>
+        `h-12 rounded-[10px] border-ink/15 bg-paper-card text-base text-ink placeholder:text-ink-3 focus-visible:ring-field ${bad ? 'border-[#b4533a]' : ''}`;
+    const tabCls = (active: boolean) =>
+        `flex h-12 items-center justify-center gap-2 rounded-[10px] border text-base font-medium transition-colors duration-150 ${
+            active
+                ? 'border-field bg-field-soft text-field ring-1 ring-field'
+                : 'border-ink/15 bg-paper-card text-ink-2 hover:border-ink/30 hover:text-ink'
+        }`;
+    const primaryCls = 'h-14 w-full rounded-[10px] text-lg font-medium';
+    const errorCls = 'mt-2 flex items-center gap-1.5 text-sm text-[#9b3b2a]';
+
     return (
-        /*
-         * Split hero and frosted glass card, after the "glassy" Form 2 mock.
-         *
-         * Two deliberate departures from that mock. The backdrop is a CSS gradient rather than the 1.1MB
-         * photograph it shipped with, because this screen is reached over rural 3G. And every control keeps
-         * the 48px / 16px floor the rest of the auth flow uses, which the mock's 13–14px text did not.
-         */
-        <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-green-950 via-green-900 to-emerald-900">
+        <div className="min-h-[calc(100vh-4rem)] bg-paper text-ink">
+            <div className="mx-auto grid w-full max-w-screen-xl items-center gap-10 px-4 py-10 lg:min-h-[calc(100vh-4rem)] lg:grid-cols-[minmax(0,1fr)_440px] lg:gap-16 lg:px-8 lg:py-16">
 
-            {/* Depth, at no download cost */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-                <div className="absolute -top-32 -right-24 h-[28rem] w-[28rem] rounded-full bg-yellow-400/10 blur-3xl" />
-                <div className="absolute top-1/3 -left-32 h-[26rem] w-[26rem] rounded-full bg-emerald-400/10 blur-3xl" />
-                <div className="absolute -bottom-40 right-1/4 h-[22rem] w-[22rem] rounded-full bg-lime-300/10 blur-3xl" />
-                <div className="absolute left-8 top-16 hidden h-56 w-56 rounded-full border-4 border-white/10 lg:block" />
-                <div className="absolute bottom-24 left-1/3 hidden h-32 w-32 rounded-full border-4 border-white/10 lg:block" />
-            </div>
-
-            <div className="relative z-10 mx-auto flex min-h-screen w-full max-w-7xl flex-col items-center gap-10 px-4 py-10 lg:flex-row lg:justify-between lg:gap-16 lg:px-12">
-
-                {/* ── Hero ─────────────────────────────────────────────── */}
-                <div className="w-full max-w-xl text-center lg:text-left">
-                    <Link href="/" className="inline-flex items-center gap-2.5">
-                        <div className="rounded-xl bg-white/10 p-2.5 backdrop-blur">
-                            <Tractor className="h-7 w-7 text-white" />
-                        </div>
-                        <span className="text-3xl font-black text-white">FarmRent</span>
-                    </Link>
-
-                    <h1 className="mt-6 text-5xl font-black leading-[1.05] text-white sm:text-6xl lg:text-7xl">
+                {/* ── Intro ─────────────────────────────────────────────── */}
+                <div className="max-w-xl">
+                    <h1 className="text-[40px] font-medium leading-[1.05] tracking-[-0.02em] text-ink sm:text-5xl lg:text-[56px]">
                         {t('auth.welcomeBack')}
                     </h1>
-                    <p className="mt-4 text-lg text-green-100/90 lg:text-xl">
+                    <p className="mt-4 text-lg text-ink-2">
                         {t('auth.signInSubtitle')}
                     </p>
 
                     {/* The feature list is desktop-only: on a phone it would push the form below the fold. */}
-                    <ul className="mt-8 hidden space-y-3 lg:block">
+                    <ul className="mt-10 hidden space-y-4 lg:block">
                         {FEATURES.map(f => (
-                            <li key={f.text} className="flex items-center gap-3">
-                                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white/10 backdrop-blur">
-                                    <f.icon className="h-5 w-5 text-green-200" />
-                                </div>
-                                <span className="text-base text-green-100">{f.text}</span>
+                            <li key={f.text} className="flex items-center gap-3 text-base text-ink-2">
+                                <f.icon className="h-[18px] w-[18px] flex-shrink-0 text-ink-3" strokeWidth={1.5} aria-hidden="true" />
+                                {f.text}
                             </li>
                         ))}
                     </ul>
                 </div>
 
-                {/* ── Glass card ───────────────────────────────────────── */}
-                <div
-                    className="w-full max-w-md rounded-3xl border border-white/15 bg-green-950/40 p-5 backdrop-blur-2xl backdrop-saturate-150 sm:p-7"
-                    style={{
-                        boxShadow:
-                            '0 35px 70px rgba(0,0,0,0.45), inset 0 1.5px 2px rgba(255,255,255,0.22), inset 0 -1px 2px rgba(0,0,0,0.3)',
-                    }}
-                >
+                {/* ── Form card ─────────────────────────────────────────── */}
+                <div className="w-full rounded-2xl border border-ink/10 bg-paper-card p-5 shadow-[0_24px_48px_-32px_rgba(31,27,22,0.3)] sm:p-8">
                     {/* Language — kept at the top, since a farmer who cannot read this page
                         needs to switch before anything else on it makes sense. */}
-                    <LanguageQuickBar next="/login" tone="dark" />
+                    <LanguageQuickBar next="/login" />
 
                     {/* Two ways in, shown side by side rather than one hidden behind a link. */}
-                    <div className="grid grid-cols-2 gap-2 mb-6" role="tablist" aria-label={t('auth.signIn')}>
+                    <div className="mb-6 grid grid-cols-2 gap-2" role="tablist" aria-label={t('auth.signIn')}>
                         <button
                             type="button" role="tab" suppressHydrationWarning
                             aria-selected={mode === 'password'}
                             onClick={() => setMode('password')}
-                            className={`flex h-12 items-center justify-center gap-2 rounded-xl border-2 text-base font-bold transition-colors ${
-                                mode === 'password'
-                                    ? 'border-green-400 bg-green-600 text-white shadow-lg shadow-green-900/50'
-                                    : 'border-white/20 bg-white/5 text-green-50 hover:border-green-300 hover:bg-white/10'
-                            }`}
+                            className={tabCls(mode === 'password')}
                         >
-                            <KeyRound className="h-5 w-5" aria-hidden="true" />
+                            <KeyRound className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
                             {t('auth.password')}
                         </button>
                         <button
                             type="button" role="tab" suppressHydrationWarning
                             aria-selected={mode === 'otp'}
                             onClick={() => setMode('otp')}
-                            className={`flex h-12 items-center justify-center gap-2 rounded-xl border-2 text-base font-bold transition-colors ${
-                                mode === 'otp'
-                                    ? 'border-green-400 bg-green-600 text-white shadow-lg shadow-green-900/50'
-                                    : 'border-white/20 bg-white/5 text-green-50 hover:border-green-300 hover:bg-white/10'
-                            }`}
+                            className={tabCls(mode === 'otp')}
                         >
-                            <Smartphone className="h-5 w-5" aria-hidden="true" />
+                            <Smartphone className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
                             {t('auth.loginWithOtp')}
                         </button>
                     </div>
@@ -171,8 +144,8 @@ function LoginForm() {
                     {mode === 'otp' ? (
                         <div className="space-y-5">
                             <div>
-                                <Label htmlFor="otp-phone" className="mb-1.5 flex items-center gap-2 text-base font-semibold text-green-50">
-                                    <Smartphone className="h-5 w-5 text-green-300" aria-hidden="true" />
+                                <Label htmlFor="otp-phone" className={labelCls}>
+                                    <Smartphone className="h-5 w-5 text-ink-3" strokeWidth={1.5} aria-hidden="true" />
                                     {t('auth.phone')}
                                 </Label>
                                 <PhoneField
@@ -181,11 +154,10 @@ function LoginForm() {
                                     onChange={v => { setPhone(v); otpFlow.reset(); setOtp(''); }}
                                     disabled={otpFlow.sent}
                                     invalid={phone.length > 0 && !isIndianMobile(phone)}
-                                    tone="dark"
                                 />
                                 {phone.length > 0 && !isIndianMobile(phone) && (
-                                    <p className="mt-1.5 flex items-center gap-1.5 text-sm text-red-300">
-                                        <AlertCircle className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+                                    <p className={errorCls}>
+                                        <AlertCircle className="h-4 w-4 flex-shrink-0" strokeWidth={1.5} aria-hidden="true" />
                                         {t('auth.enterTenDigits')}
                                     </p>
                                 )}
@@ -193,7 +165,7 @@ function LoginForm() {
 
                             {otpFlow.sent && (
                                 <div>
-                                    <Label className="mb-1.5 block text-base font-semibold text-green-50">{t('auth.enterOtp')}</Label>
+                                    <Label className="mb-2 block text-base font-medium text-ink">{t('auth.enterOtp')}</Label>
                                     <OtpInput
                                         value={otp}
                                         onChange={setOtp}
@@ -201,17 +173,16 @@ function LoginForm() {
                                         disabled={otpFlow.verifying}
                                         invalid={!!otpFlow.error}
                                         autoFocus
-                                        tone="dark"
                                     />
                                     {otpFlow.devOtp && (
-                                        <p className="mt-2 text-sm text-yellow-300">Dev code: <strong>{otpFlow.devOtp}</strong></p>
+                                        <p className="mt-2 text-sm text-earth">Dev code: <span className="font-mono">{otpFlow.devOtp}</span></p>
                                     )}
                                 </div>
                             )}
 
                             {otpFlow.error && (
-                                <p className="flex items-center gap-1.5 text-sm text-red-300" role="alert">
-                                    <AlertCircle className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+                                <p className={errorCls} role="alert">
+                                    <AlertCircle className="h-4 w-4 flex-shrink-0" strokeWidth={1.5} aria-hidden="true" />
                                     {otpFlow.error}
                                 </p>
                             )}
@@ -221,9 +192,9 @@ function LoginForm() {
                                     type="button"
                                     onClick={() => otpFlow.send(phone)}
                                     disabled={!isIndianMobile(phone) || otpFlow.sending}
-                                    className="h-14 w-full rounded-xl bg-gradient-to-r from-green-600 via-green-500 to-emerald-500 text-lg font-bold text-white shadow-lg shadow-green-900/50 transition-all hover:brightness-110 hover:shadow-xl disabled:opacity-50"
+                                    className={primaryCls}
                                 >
-                                    {otpFlow.sending && <Loader2 className="h-5 w-5 animate-spin mr-2" />}
+                                    {otpFlow.sending && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
                                     {t('auth.sendOtp')}
                                 </Button>
                             ) : (
@@ -232,9 +203,9 @@ function LoginForm() {
                                         type="button"
                                         onClick={() => submitOtp(otp)}
                                         disabled={otp.length !== OTP_LENGTH || otpFlow.verifying}
-                                        className="h-14 w-full rounded-xl bg-gradient-to-r from-green-600 via-green-500 to-emerald-500 text-lg font-bold text-white shadow-lg shadow-green-900/50 transition-all hover:brightness-110 hover:shadow-xl disabled:opacity-50"
+                                        className={primaryCls}
                                     >
-                                        {otpFlow.verifying && <Loader2 className="h-5 w-5 animate-spin mr-2" />}
+                                        {otpFlow.verifying && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
                                         {t('auth.verify')}
                                     </Button>
                                     <button
@@ -242,7 +213,7 @@ function LoginForm() {
                                         suppressHydrationWarning
                                         onClick={() => { setOtp(''); otpFlow.send(phone); }}
                                         disabled={otpFlow.secondsLeft > 0 || otpFlow.sending}
-                                        className="h-11 w-full text-base font-semibold text-green-200 hover:text-white hover:underline disabled:text-green-100/40 disabled:no-underline"
+                                        className="h-11 w-full text-base text-field hover:text-field-hover hover:underline disabled:text-ink-3 disabled:no-underline"
                                     >
                                         {otpFlow.secondsLeft > 0
                                             ? t('auth.resendIn', { seconds: otpFlow.secondsLeft })
@@ -254,8 +225,8 @@ function LoginForm() {
                     ) : (
                     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                         <div>
-                            <Label htmlFor="email" className="mb-1.5 flex items-center gap-2 text-base font-semibold text-green-50">
-                                <Mail className="h-5 w-5 text-green-300" aria-hidden="true" />
+                            <Label htmlFor="email" className={labelCls}>
+                                <Mail className="h-5 w-5 text-ink-3" strokeWidth={1.5} aria-hidden="true" />
                                 {t('auth.email')}
                             </Label>
                             <Input
@@ -266,19 +237,19 @@ function LoginForm() {
                                 placeholder="you@example.com"
                                 aria-invalid={!!errors.email}
                                 {...register('email')}
-                                className={`h-12 rounded-xl border-white/20 bg-white/10 text-base text-white placeholder:text-green-100/50 focus-visible:ring-green-300 ${errors.email ? 'border-red-400' : ''}`}
+                                className={inputCls(!!errors.email)}
                             />
                             {errors.email && (
-                                <p className="mt-1.5 flex items-center gap-1.5 text-sm text-red-300">
-                                    <AlertCircle className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+                                <p className={errorCls}>
+                                    <AlertCircle className="h-4 w-4 flex-shrink-0" strokeWidth={1.5} aria-hidden="true" />
                                     {errors.email.message}
                                 </p>
                             )}
                         </div>
 
                         <div>
-                            <Label htmlFor="password" className="mb-1.5 flex items-center gap-2 text-base font-semibold text-green-50">
-                                <Lock className="h-5 w-5 text-green-300" aria-hidden="true" />
+                            <Label htmlFor="password" className={labelCls}>
+                                <Lock className="h-5 w-5 text-ink-3" strokeWidth={1.5} aria-hidden="true" />
                                 {t('auth.password')}
                             </Label>
                             <div className="relative">
@@ -289,77 +260,65 @@ function LoginForm() {
                                     placeholder="Your password"
                                     aria-invalid={!!errors.password}
                                     {...register('password')}
-                                    className={`h-12 rounded-xl border-white/20 bg-white/10 pr-14 text-base text-white placeholder:text-green-100/50 focus-visible:ring-green-300 ${errors.password ? 'border-red-400' : ''}`}
+                                    className={`${inputCls(!!errors.password)} pr-14`}
                                 />
                                 <button
                                     type="button"
                                     suppressHydrationWarning
                                     aria-label={showPass ? 'Hide password' : 'Show password'}
                                     onClick={() => setShowPass(v => !v)}
-                                    className="absolute right-0 top-0 flex h-12 w-12 items-center justify-center text-green-100/70 transition-colors hover:text-white"
+                                    className="absolute right-0 top-0 flex h-12 w-12 items-center justify-center text-ink-3 transition-colors duration-150 hover:text-ink"
                                 >
-                                    {showPass ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                                    {showPass ? <EyeOff className="h-5 w-5" strokeWidth={1.5} /> : <Eye className="h-5 w-5" strokeWidth={1.5} />}
                                 </button>
                             </div>
                             {errors.password && (
-                                <p className="mt-1.5 flex items-center gap-1.5 text-sm text-red-300">
-                                    <AlertCircle className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+                                <p className={errorCls}>
+                                    <AlertCircle className="h-4 w-4 flex-shrink-0" strokeWidth={1.5} aria-hidden="true" />
                                     {errors.password.message}
                                 </p>
                             )}
                             <Link
                                 href="/forgot-password"
-                                className="mt-2 inline-flex h-11 items-center text-base font-semibold text-green-200 hover:text-white hover:underline"
+                                className="mt-2 inline-flex h-11 items-center text-base text-field hover:text-field-hover hover:underline"
                             >
                                 {t('auth.forgotPassword')}
                             </Link>
                         </div>
 
-                        <Button
-                            type="submit"
-                            className="h-14 w-full rounded-xl bg-gradient-to-r from-green-600 via-green-500 to-emerald-500 text-lg font-bold text-white shadow-lg shadow-green-900/50 transition-all hover:brightness-110 hover:shadow-xl"
-                            disabled={isSubmitting}
-                        >
+                        <Button type="submit" className={primaryCls} disabled={isSubmitting}>
                             {isSubmitting
-                                ? <><Loader2 className="h-5 w-5 animate-spin mr-2" />{t('auth.signingIn')}</>
+                                ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" />{t('auth.signingIn')}</>
                                 : t('auth.signIn')}
                         </Button>
                     </form>
                     )}
 
                     {/* Divider */}
-                    <div className="relative my-6">
-                        <div className="absolute inset-0 flex items-center">
-                            <div className="w-full border-t border-white/15" />
-                        </div>
-                        <div className="relative flex justify-center">
-                            <span className="rounded-full bg-green-950/60 px-3 text-base font-semibold text-green-100 backdrop-blur">{t('auth.noAccount')}</span>
-                        </div>
+                    <div className="my-6 flex items-center gap-3">
+                        <div className="h-px flex-1 bg-ink/10" />
+                        <span className="text-base text-ink-2">{t('auth.noAccount')}</span>
+                        <div className="h-px flex-1 bg-ink/10" />
                     </div>
 
-                    {/* Register links — one column on a phone, so each card stays thumb-sized */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <Link href="/register?role=farmer" className="block">
-                            <span className="flex min-h-[64px] w-full items-center gap-3 border-2 border-white/20 bg-white/5 hover:border-green-300 hover:bg-white/10 rounded-xl px-4 py-3 transition-all group">
-                                <span className="text-3xl" aria-hidden="true">👨‍🌾</span>
+                    {/* Register links — stacked, so the labels never wrap word by word in the narrow form */}
+                    <div className="grid grid-cols-1 gap-3">
+                        {[
+                            { href: '/register?role=farmer', icon: Tractor,     title: t('auth.rentEquipment'), sub: t('auth.registerFarmer') },
+                            { href: '/register?role=owner',  icon: IndianRupee, title: t('auth.listEquipment'), sub: t('auth.registerOwner') },
+                        ].map(c => (
+                            <Link key={c.href} href={c.href}
+                                className="flex min-h-[64px] items-center gap-3 rounded-xl border border-ink/15 bg-paper-card px-4 py-3 transition-colors duration-150 hover:border-ink/30 hover:bg-paper-raised">
+                                <c.icon className="h-5 w-5 flex-shrink-0 text-ink-2" strokeWidth={1.5} aria-hidden="true" />
                                 <span className="text-left">
-                                    <span className="block text-base font-bold text-white">{t('auth.rentEquipment')}</span>
-                                    <span className="block text-base text-green-100/80">{t('auth.registerFarmer')}</span>
+                                    <span className="block text-base font-medium text-ink">{c.title}</span>
+                                    <span className="block text-base text-ink-2">{c.sub}</span>
                                 </span>
-                            </span>
-                        </Link>
-                        <Link href="/register?role=owner" className="block">
-                            <span className="flex min-h-[64px] w-full items-center gap-3 border-2 border-white/20 bg-white/5 hover:border-green-300 hover:bg-white/10 rounded-xl px-4 py-3 transition-all group">
-                                <span className="text-3xl" aria-hidden="true">🚜</span>
-                                <span className="text-left">
-                                    <span className="block text-base font-bold text-white">{t('auth.listEquipment')}</span>
-                                    <span className="block text-base text-green-100/80">{t('auth.registerOwner')}</span>
-                                </span>
-                            </span>
-                        </Link>
+                            </Link>
+                        ))}
                     </div>
 
-                    <NeedHelpButton tone="dark" />
+                    <NeedHelpButton />
                 </div>
             </div>
         </div>
@@ -369,8 +328,8 @@ function LoginForm() {
 export default function LoginPage() {
     return (
         <Suspense fallback={
-            <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-green-950 via-green-900 to-emerald-900">
-                <Loader2 className="h-8 w-8 animate-spin text-green-200" />
+            <div className="flex min-h-screen items-center justify-center bg-paper">
+                <Loader2 className="h-6 w-6 animate-spin text-ink-2" />
             </div>
         }>
             <LoginForm />

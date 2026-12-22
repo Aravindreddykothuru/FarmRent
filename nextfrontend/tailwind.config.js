@@ -8,6 +8,26 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        // Fixed warm-paper ramp for the public pages. Text roles: ink, ink-2, ink-3.
+        paper: {
+          DEFAULT: '#f7f4ee',
+          card: '#fdfbf7',
+          raised: '#efe9df',
+        },
+        ink: {
+          DEFAULT: 'rgb(31 27 22 / <alpha-value>)',
+          2: '#5e554a',
+          3: '#736a5e',
+        },
+        // The one accent: field green. White text on it is 6.5:1.
+        field: {
+          DEFAULT: '#2d6a2f',
+          hover: '#255a27',
+          soft: '#e7eddf',
+        },
+        // Red earth, only inside the hero's booking card.
+        earth: '#a4502c',
+
         'brand-dark': 'var(--brand-dark)',
         primary: {
           DEFAULT: 'var(--brand)',
@@ -43,12 +63,12 @@ module.exports = {
         'inverse-surface': 'var(--inverse-surface)',
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
+        // System fonts after the web font so Devanagari, Telugu, Tamil and the rest render.
+        sans: ['var(--font-sans)', 'system-ui', '-apple-system', 'Segoe UI', 'Noto Sans', 'sans-serif'],
+        mono: ['var(--font-mono)', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
-      backgroundImage: {
-        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
-        'gradient-conic':
-          'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
+      transitionTimingFunction: {
+        out: 'cubic-bezier(0.22, 1, 0.36, 1)',
       },
     },
   },

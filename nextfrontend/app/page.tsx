@@ -5,13 +5,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import EquipmentCard, { type EquipmentCardData } from '@/components/EquipmentCard';
+import HeroBookingCard from '@/components/home/HeroBookingCard';
 import {
-    Search, MapPin, Navigation, Loader2, ChevronRight,
-    TrendingUp, Shield, Clock, Star, Tractor, Zap,
-    ArrowRight, CheckCircle, IndianRupee, Quote,
+    Search, MapPin, Loader2, ArrowRight, ArrowUpRight,
+    ShieldCheck, BadgeCheck, Phone, Navigation,
 } from 'lucide-react';
 import { nodeApi } from '@/lib/api';
 import { useGeolocation } from '@/hooks/useGeolocation';
@@ -20,28 +19,43 @@ import { useLanguage } from '@/context/LanguageContext';
 import { cn } from '@/lib/utils';
 
 const CATEGORIES = [
-    { id: 'tractor',           labelKey: 'equipment.tractor',   icon: '🚜', descKey: 'home.step1Title' },
-    { id: 'combine-harvester', labelKey: 'equipment.harvester', icon: '🌾', descKey: 'home.step2Title' },
-    { id: 'rotavator',         labelKey: 'equipment.rotavator', icon: '⚙️',  descKey: 'home.step1Title' },
-    { id: 'boom-sprayer',      labelKey: 'equipment.sprayer',   icon: '💧', descKey: 'home.step1Title' },
-    { id: 'seed-drill',        labelKey: 'equipment.seedDrill', icon: '🌱', descKey: 'home.step1Title' },
-    { id: 'thresher',          labelKey: 'equipment.thresher',  icon: '🌀', descKey: 'home.step1Title' },
-    { id: 'water-pump',        labelKey: 'equipment.waterPump', icon: '🔧', descKey: 'home.step1Title' },
-    { id: 'power-tiller',      labelKey: 'equipment.tiller',    icon: '🔩', descKey: 'home.step1Title' },
+    { id: 'tractor',           labelKey: 'equipment.tractor' },
+    { id: 'combine-harvester', labelKey: 'equipment.harvester' },
+    { id: 'rotavator',         labelKey: 'equipment.rotavator' },
+    { id: 'boom-sprayer',      labelKey: 'equipment.sprayer' },
+    { id: 'seed-drill',        labelKey: 'equipment.seedDrill' },
+    { id: 'thresher',          labelKey: 'equipment.thresher' },
+    { id: 'water-pump',        labelKey: 'equipment.waterPump' },
+    { id: 'power-tiller',      labelKey: 'equipment.tiller' },
 ];
 
-const POPULAR_SEARCHES = ['Mahindra Tractor', 'Paddy Harvester', 'Rotavator 45 HP', 'Boom Sprayer', 'Seed Drill'];
+const POPULAR_SEARCHES = ['Mahindra tractor', 'Paddy harvester', 'Rotavator 45 HP', 'Boom sprayer', 'Seed drill'];
 
 function EquipmentCardSkeleton() {
     return (
-        <div className="bg-white rounded-2xl overflow-hidden border border-gray-100">
-            <Skeleton className="h-44 w-full" />
-            <div className="p-4 space-y-2">
-                <Skeleton className="h-3 w-1/3" />
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-3 w-1/2" />
-                <Skeleton className="h-4 w-1/3 mt-1" />
+        <div className="overflow-hidden rounded-2xl border border-ink/[0.08] bg-paper-card">
+            <Skeleton className="h-44 w-full rounded-none bg-paper-raised" />
+            <div className="space-y-2 p-4">
+                <Skeleton className="h-4 w-3/4 bg-paper-raised" />
+                <Skeleton className="h-3 w-1/2 bg-paper-raised" />
+                <Skeleton className="mt-3 h-4 w-1/3 bg-paper-raised" />
             </div>
+        </div>
+    );
+}
+
+function SectionHead({ title, subtitle, href, linkLabel }: { title: string; subtitle?: string; href?: string; linkLabel?: string }) {
+    return (
+        <div className="mb-6 flex items-end justify-between gap-4">
+            <div>
+                <h2 className="text-2xl font-medium leading-tight text-ink sm:text-[28px]">{title}</h2>
+                {subtitle && <p className="mt-2 text-base text-ink-2">{subtitle}</p>}
+            </div>
+            {href && linkLabel && (
+                <Link href={href} className="flex flex-shrink-0 items-center gap-1.5 text-sm text-field transition-colors duration-150 hover:text-field-hover">
+                    {linkLabel} <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
+                </Link>
+            )}
         </div>
     );
 }
@@ -83,349 +97,240 @@ export default function HomePage() {
         ? (geoState.position.address?.district || geoState.position.address?.village || 'Your Area')
         : null;
 
-    const heroEquipment = featured[0];
-    const gridEquipment = featured.slice(1);
-
     const HOW_IT_WORKS = [
-        { step: '01', icon: Search,      title: t('home.step1Title'), desc: t('home.step1Desc') },
-        { step: '02', icon: CheckCircle, title: t('home.step2Title'), desc: t('home.step2Desc') },
-        { step: '03', icon: Navigation,  title: t('home.step3Title'), desc: t('home.step3Desc') },
-        { step: '04', icon: Star,        title: t('home.step4Title'), desc: t('home.step4Desc') },
+        { step: '01', title: t('home.step1Title'), desc: t('home.step1Desc') },
+        { step: '02', title: t('home.step2Title'), desc: t('home.step2Desc') },
+        { step: '03', title: t('home.step3Title'), desc: t('home.step3Desc') },
+        { step: '04', title: t('home.step4Title'), desc: t('home.step4Desc') },
     ];
 
-    const TRUST_BADGES = [
-        { icon: Shield,     label: t('home.securePayments'),  desc: t('home.securePaymentsDesc'),  color: 'bg-blue-50 text-blue-600' },
-        { icon: TrendingUp, label: t('home.verifiedOwners'),  desc: t('home.verifiedOwnersDesc'),  color: 'bg-purple-50 text-purple-600' },
-        { icon: Clock,      label: t('home.support247'),      desc: t('home.support247Desc'),      color: 'bg-amber-50 text-amber-600' },
-        { icon: Zap,        label: t('home.liveTracking'),    desc: t('home.liveTrackingDesc'),    color: 'bg-green-50 text-green-600' },
+    const TRUST = [
+        { icon: ShieldCheck, label: t('home.securePayments'), desc: t('home.securePaymentsDesc') },
+        { icon: BadgeCheck,  label: t('home.verifiedOwners'), desc: t('home.verifiedOwnersDesc') },
+        { icon: Phone,       label: t('home.support247'),     desc: t('home.support247Desc') },
+        { icon: Navigation,  label: t('home.liveTracking'),   desc: t('home.liveTrackingDesc') },
     ];
 
     return (
-        <div className="min-h-screen bg-surface">
+        <div className="min-h-screen bg-paper text-ink">
 
-            {/* ══════════════════════════════════ HERO ══ */}
-            <section className="relative bg-gradient-to-br from-brand-dark via-primary to-primary-container overflow-hidden">
-                <div className="absolute inset-0 opacity-[0.07] hero-pattern" />
-                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-secondary-container/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />
-                <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-primary-fixed-dim/20 rounded-full blur-2xl pointer-events-none" />
-
-                <div className="container mx-auto px-4 lg:px-8 py-14 lg:py-24 relative z-10">
-                    <div className="max-w-2xl">
-                        {/* Badge */}
-                        <div className="flex items-center gap-2.5 mb-6 animate-fade-in-up">
-                            <span className="bg-secondary-container text-on-secondary-container text-[10px] font-black px-3 py-1.5 rounded-full uppercase tracking-widest">
-                                🇮🇳 {t('home.indiaTop')}
-                            </span>
-                            <span className="text-on-primary-container text-sm font-medium">{t('home.agriMarket')}</span>
-                            <span className="flex items-center gap-1 text-[10px] font-bold text-on-primary-container border border-primary-fixed-dim/40 rounded-full px-2 py-0.5">
-                                <span className="w-1.5 h-1.5 bg-primary-fixed rounded-full animate-pulse" />
-                                LIVE
-                            </span>
-                        </div>
-
-                        <h1 className="text-4xl lg:text-5xl xl:text-6xl font-black text-white leading-[1.08] mb-5 animate-fade-in-up animation-delay-100">
-                            {t('home.heroLine1')}<br />
-                            <span className="text-secondary-fixed">{t('home.heroLine2')}</span><br />
-                            <span className="text-primary-fixed-dim text-3xl lg:text-4xl font-extrabold">{t('home.heroLine3')}</span>
+            {/* ── Hero ── */}
+            <section className="border-b border-ink/[0.08]">
+                <div className="container mx-auto grid max-w-screen-xl items-center gap-12 px-4 py-12 sm:py-16 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:gap-16 lg:px-8 lg:py-16 xl:gap-24">
+                    <div className="animate-fade-in-up max-w-xl">
+                        <h1 className="text-[40px] font-medium leading-[1.05] tracking-[-0.02em] text-ink sm:text-5xl lg:text-[64px]">
+                            {t('home.heroLine1')} {t('home.heroLine2')} {t('home.heroLine3')}
                         </h1>
 
-                        <p className="text-surface-bright/90 text-base lg:text-lg mb-8 max-w-lg leading-relaxed animate-fade-in-up animation-delay-200">
+                        <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink-2">
                             {t('home.heroSubtitle')}
                         </p>
 
-                        {/* Search */}
                         <form
                             onSubmit={e => {
                                 e.preventDefault();
                                 router.push(search.trim() ? `/browse?q=${encodeURIComponent(search.trim())}` : '/browse');
                             }}
-                            className="flex gap-2 max-w-lg animate-fade-in-up animation-delay-300"
+                            className="mt-8 flex max-w-lg gap-2"
+                            role="search"
                         >
                             <div className="relative flex-1">
-                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-outline" />
+                                <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-3" strokeWidth={1.5} />
                                 <Input
+                                    aria-label={t('home.search')}
                                     placeholder={t('home.searchPlaceholder')}
                                     value={search}
                                     onChange={e => setSearch(e.target.value)}
-                                    className="h-14 pl-12 pr-4 rounded-2xl text-base border-0 shadow-xl bg-white text-on-surface focus-visible:ring-2 focus-visible:ring-primary"
+                                    className="h-14 rounded-[10px] border-ink/10 bg-paper-card pl-12 pr-4 text-base text-ink placeholder:text-ink-3 focus-visible:ring-2 focus-visible:ring-field focus-visible:ring-offset-0"
                                 />
                             </div>
-                            <Button type="submit" size="lg" className="h-14 px-6 rounded-2xl bg-primary hover:bg-primary-container text-white font-bold shadow-xl text-base flex-shrink-0">
+                            <Button type="submit" className="h-14 flex-shrink-0 rounded-[10px] px-6 text-base">
                                 {t('home.search')}
                             </Button>
                         </form>
 
-                        {/* Popular searches */}
-                        <div className="mt-4 flex flex-wrap gap-2 animate-fade-in-up animation-delay-400">
+                        <div className="mt-4 flex max-w-lg flex-wrap items-baseline gap-x-4 gap-y-2 text-sm">
+                            <span className="text-ink-3">{t('home.popular')}</span>
                             {POPULAR_SEARCHES.map(s => (
                                 <button
                                     key={s}
                                     type="button"
                                     suppressHydrationWarning
                                     onClick={() => router.push(`/browse?q=${encodeURIComponent(s)}`)}
-                                    className="text-[11px] font-medium text-green-200 border border-green-700 hover:border-green-400 hover:text-white rounded-full px-3 py-1 transition-colors"
+                                    className="text-ink-2 underline decoration-ink/20 underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-ink/60"
                                 >
                                     {s}
                                 </button>
                             ))}
                         </div>
 
-                        {/* Location detect */}
                         <button
                             type="button"
                             suppressHydrationWarning
                             onClick={requestLocation}
                             className={cn(
-                                'mt-5 flex items-center gap-2 text-sm font-medium transition-colors',
-                                geoState.status === 'resolved' ? 'text-yellow-300' : 'text-green-300 hover:text-white'
+                                'mt-6 flex min-h-[44px] items-center gap-2 text-sm transition-colors duration-150',
+                                geoState.status === 'resolved' ? 'text-field' : 'text-ink-2 hover:text-ink'
                             )}
                         >
                             {geoState.status === 'requesting'
-                                ? <Loader2 className="h-4 w-4 animate-spin" />
-                                : <MapPin className="h-4 w-4" />}
+                                ? <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.5} />
+                                : <MapPin className="h-4 w-4" strokeWidth={1.5} />}
                             {geoState.status === 'resolved'
                                 ? t('home.showingNear', { location: locLabel ?? '' })
                                 : t('home.useLocation')}
                         </button>
                     </div>
-                </div>
 
-                {/* Hero equipment card — desktop */}
-                {heroEquipment && !loadingFeatured && (
-                    <div className="hidden xl:block absolute right-16 bottom-0 top-8 w-72">
-                        <Link href={`/equipment/${heroEquipment._id ?? heroEquipment.id}`}>
-                            <div className="glass rounded-3xl overflow-hidden h-full max-h-80 hover:bg-white/20 transition-all">
-                                {heroEquipment.images?.[0] && (
-                                    <img
-                                        src={heroEquipment.images[0]}
-                                        alt={heroEquipment.name}
-                                        className="w-full h-48 object-cover"
-                                    />
-                                )}
-                                <div className="p-4 text-white">
-                                    <Badge className="bg-yellow-400 text-yellow-950 border-0 text-[10px] mb-2 capitalize">
-                                        {heroEquipment.type?.replace(/-/g, ' ')}
-                                    </Badge>
-                                    <p className="font-bold text-base leading-tight">{heroEquipment.name}</p>
-                                    <div className="flex items-baseline gap-1 mt-2 text-yellow-300">
-                                        <IndianRupee className="h-3.5 w-3.5" />
-                                        <span className="font-black text-xl">
-                                            {(heroEquipment.pricing?.baseRatePerDay ?? 0).toLocaleString('en-IN')}
-                                        </span>
-                                        <span className="text-white/60 text-xs">{t('home.perDay')}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </Link>
-                    </div>
-                )}
+                    <HeroBookingCard className="animate-fade-in-up animation-delay-100 w-full max-w-[460px] lg:justify-self-end" />
+                </div>
             </section>
 
-            {/* ══════════════════════════════════ STATS ══ */}
+            {/* ── Live platform totals ── */}
             {stats && (
-            <section className="bg-white border-b border-gray-100 shadow-sm">
-                <div className="container mx-auto px-4 lg:px-8">
-                    <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-gray-100">
-                        {[
-                            { value: stats.machines.toLocaleString('en-IN'), label: t('home.equipmentListed'), icon: '🚜' },
-                            { value: stats.renters.toLocaleString('en-IN'),  label: t('home.farmerServed'),    icon: '👨‍🌾' },
-                            { value: stats.bookings.toLocaleString('en-IN'), label: t('home.bookingsMade'),    icon: '📋' },
-                            { value: stats.states.toLocaleString('en-IN'),   label: t('home.statesCovered'),   icon: '📍' },
-                        ].map(s => (
-                            <div key={s.label} className="py-5 px-4 text-center group">
-                                <div className="text-2xl mb-1">{s.icon}</div>
-                                <p className="text-2xl lg:text-3xl font-black text-green-700">{s.value}</p>
-                                <p className="text-xs text-gray-500 mt-0.5 font-medium">{s.label}</p>
-                            </div>
-                        ))}
+                <section className="border-b border-ink/[0.08] bg-paper-card">
+                    <div className="container mx-auto max-w-screen-xl px-4 lg:px-8">
+                        {/* gap-px over a hairline background draws the dividers between cells only */}
+                        <dl className="grid grid-cols-2 gap-px bg-ink/[0.08] md:grid-cols-4">
+                            {[
+                                { value: stats.machines, label: t('home.equipmentListed') },
+                                { value: stats.renters,  label: t('home.farmerServed') },
+                                { value: stats.bookings, label: t('home.bookingsMade') },
+                                { value: stats.states,   label: t('home.statesCovered') },
+                            ].map(s => (
+                                <div key={s.label} className="bg-paper-card py-6 pl-0 pr-4 even:pl-6 md:pl-6 md:first:pl-0">
+                                    <dt className="text-sm text-ink-3">{s.label}</dt>
+                                    <dd className="mt-1 font-mono text-[28px] leading-tight text-ink tabular-nums">{s.value.toLocaleString('en-IN')}</dd>
+                                </div>
+                            ))}
+                        </dl>
                     </div>
-                </div>
-            </section>
+                </section>
             )}
 
-            <div className="container mx-auto px-4 lg:px-8 py-10 space-y-14">
+            <div className="container mx-auto max-w-screen-xl space-y-20 px-4 py-16 lg:px-8 lg:py-20">
 
-                {/* ══════════════════════════════════ CATEGORIES ══ */}
+                {/* ── Categories ── */}
                 <section>
-                    <div className="flex items-center justify-between mb-6">
-                        <div>
-                            <h2 className="text-2xl font-black text-gray-900">{t('home.browseByCategory')}</h2>
-                            <p className="text-gray-500 text-sm mt-0.5">{t('home.findEquipment')}</p>
-                        </div>
-                        <Link href="/browse" className="flex items-center gap-1 text-green-700 text-sm font-bold hover:gap-2 transition-all">
-                            {t('home.viewAll')} <ArrowRight className="h-4 w-4" />
-                        </Link>
-                    </div>
-                    <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2 sm:grid sm:grid-cols-4 lg:grid-cols-8 sm:pb-0">
+                    <SectionHead title={t('home.browseByCategory')} subtitle={t('home.findEquipment')} href="/browse" linkLabel={t('home.viewAll')} />
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                         {CATEGORIES.map(cat => (
-                            <Link key={cat.id} href={`/browse?category=${cat.id}`} className="flex-shrink-0 sm:flex-shrink w-[110px] sm:w-auto">
-                                <div className="group bg-white rounded-2xl p-4 text-center border border-gray-100 hover:border-green-300 hover:bg-green-50 hover:shadow-md transition-all duration-200 cursor-pointer h-full">
-                                    <div className="text-3xl mb-2">{cat.icon}</div>
-                                    <p className="text-xs font-bold text-gray-800 group-hover:text-green-700 transition-colors leading-tight">
-                                        {t(cat.labelKey)}
-                                    </p>
-                                </div>
+                            <Link
+                                key={cat.id}
+                                href={`/browse?category=${cat.id}`}
+                                className="group flex h-14 items-center justify-between rounded-xl border border-ink/[0.08] bg-paper-card px-4 text-base text-ink transition-colors duration-150 hover:border-ink/20 hover:bg-[#fffdf9]"
+                            >
+                                <span className="truncate">{t(cat.labelKey)}</span>
+                                <ArrowUpRight className="h-4 w-4 flex-shrink-0 text-ink-3 transition-colors duration-150 group-hover:text-ink" strokeWidth={1.5} />
                             </Link>
                         ))}
                     </div>
                 </section>
 
-                {/* ══════════════════════════════════ NEARBY ══ */}
+                {/* ── Nearby ── */}
                 {(geoState.status === 'resolved' || geoState.status === 'requesting' || loadingNearby) && (
                     <section>
-                        <div className="flex items-center justify-between mb-6">
-                            <div>
-                                <h2 className="text-2xl font-black text-gray-900">
-                                    {geoState.status === 'requesting'
-                                        ? t('home.findingNearby')
-                                        : t('home.nearYou', { location: locLabel ?? '' })}
-                                </h2>
-                                <p className="text-gray-500 text-sm mt-0.5">{t('home.nearbySubtitle')}</p>
-                            </div>
-                            <Link href="/browse?sort=distance" className="flex items-center gap-1 text-green-700 text-sm font-bold hover:gap-2 transition-all">
-                                {t('home.seeAll')} <ArrowRight className="h-4 w-4" />
-                            </Link>
-                        </div>
+                        <SectionHead
+                            title={geoState.status === 'requesting' ? t('home.findingNearby') : t('home.nearYou', { location: locLabel ?? '' })}
+                            subtitle={t('home.nearbySubtitle')}
+                            href="/browse?sort=distance"
+                            linkLabel={t('home.seeAll')}
+                        />
                         {loadingNearby ? (
-                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
                                 {[...Array(4)].map((_, i) => <EquipmentCardSkeleton key={i} />)}
                             </div>
                         ) : nearby.length > 0 ? (
-                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
                                 {nearby.map(m => <EquipmentCard key={m._id ?? m.id} machine={m} />)}
                             </div>
                         ) : null}
                     </section>
                 )}
 
-                {/* ══════════════════════════════════ FEATURED ══ */}
+                {/* ── Top rated ── */}
                 <section>
-                    <div className="flex items-center justify-between mb-6">
-                        <div>
-                            <h2 className="text-2xl font-black text-gray-900">{t('home.topRated')}</h2>
-                            <p className="text-gray-500 text-sm mt-0.5">{t('home.highlyRated')}</p>
-                        </div>
-                        <Link href="/browse?sort=rating" className="flex items-center gap-1 text-green-700 text-sm font-bold hover:gap-2 transition-all">
-                            {t('home.seeAll')} <ArrowRight className="h-4 w-4" />
-                        </Link>
-                    </div>
+                    <SectionHead title={t('home.topRated')} subtitle={t('home.highlyRated')} href="/browse?sort=rating" linkLabel={t('home.seeAll')} />
                     {loadingFeatured ? (
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                            {[...Array(8)].map((_, i) => <EquipmentCardSkeleton key={i} />)}
+                        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+                            {[...Array(4)].map((_, i) => <EquipmentCardSkeleton key={i} />)}
                         </div>
-                    ) : gridEquipment.length > 0 ? (
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                            {gridEquipment.map(m => <EquipmentCard key={m._id ?? m.id} machine={m} variant="featured" />)}
+                    ) : featured.length > 0 ? (
+                        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+                            {featured.map(m => <EquipmentCard key={m._id ?? m.id} machine={m} variant="featured" />)}
                         </div>
                     ) : (
-                        <div className="text-center py-16 bg-white rounded-3xl border border-gray-100">
-                            <div className="text-5xl mb-3">🚜</div>
-                            <p className="text-gray-500 font-medium">{t('home.noEquipment')}</p>
-                            <p className="text-gray-400 text-sm mt-1">{t('home.newListingsDaily')}</p>
+                        <div className="flex flex-col items-start gap-4 rounded-2xl border border-dashed border-ink/15 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
+                            <div>
+                                <p className="text-base font-medium text-ink">{t('home.noEquipment')}</p>
+                                <p className="mt-1 text-sm text-ink-2">{t('home.newListingsDaily')}</p>
+                            </div>
+                            <Button asChild variant="outline" className="h-11">
+                                <Link href={isAuthenticated && user?.role === 'owner' ? '/add-equipment' : '/register'}>{t('home.becomeOwner')}</Link>
+                            </Button>
                         </div>
                     )}
                 </section>
 
-                {/* ══════════════════════════════════ TRUST ══ */}
-                <section className="bg-white rounded-3xl p-8 lg:p-10 border border-gray-100 shadow-sm">
-                    <div className="text-center mb-8">
-                        <h2 className="text-2xl font-black text-gray-900">{t('home.whyChoose')}</h2>
-                        <p className="text-gray-500 text-sm mt-1">{t('home.builtFor')}</p>
-                    </div>
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-                        {TRUST_BADGES.map(b => (
-                            <div key={b.label} className="text-center group">
-                                <div className={cn('w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3 transition-transform group-hover:scale-110', b.color)}>
-                                    <b.icon className="h-6 w-6" />
-                                </div>
-                                <p className="font-bold text-gray-900 text-sm">{b.label}</p>
-                                <p className="text-xs text-gray-500 mt-0.5">{b.desc}</p>
-                            </div>
-                        ))}
-                    </div>
-                </section>
-
-                {/* ══════════════════════════════════ HOW IT WORKS ══ */}
+                {/* ── What comes with a booking ── */}
                 <section>
-                    <div className="text-center mb-8">
-                        <Badge className="bg-green-100 text-green-700 border-0 mb-3">{t('home.simpleProcess')}</Badge>
-                        <h2 className="text-2xl font-black text-gray-900">{t('home.howItWorks')}</h2>
-                        <p className="text-gray-500 text-sm mt-1">{t('home.howItWorksSubtitle')}</p>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                        {HOW_IT_WORKS.map((s, i) => (
-                            <div key={s.step} className="relative">
-                                {i < HOW_IT_WORKS.length - 1 && (
-                                    <div className="hidden lg:block absolute top-7 left-[calc(100%+10px)] w-[calc(100%-20px)] h-0.5 bg-gradient-to-r from-green-200 to-green-100 z-0" />
-                                )}
-                                <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm relative z-10 hover:shadow-md hover:border-green-200 hover:-translate-y-0.5 transition-all duration-200">
-                                    <div className="flex items-center justify-between mb-4">
-                                        <div className="w-11 h-11 rounded-xl bg-green-700 flex items-center justify-center shadow-sm">
-                                            <s.icon className="h-5 w-5 text-white" />
-                                        </div>
-                                        <span className="text-4xl font-black text-gray-100">{s.step}</span>
-                                    </div>
-                                    <p className="font-bold text-gray-900 mb-1.5">{s.title}</p>
-                                    <p className="text-xs text-gray-500 leading-relaxed">{s.desc}</p>
-                                </div>
+                    <SectionHead title={t('home.whyChoose')} subtitle={t('home.builtFor')} />
+                    <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
+                        {TRUST.map(b => (
+                            <div key={b.label} className="border-t border-ink/10 py-6">
+                                <b.icon className="h-[18px] w-[18px] text-ink-2" strokeWidth={1.5} aria-hidden="true" />
+                                <p className="mt-4 text-base font-medium text-ink">{b.label}</p>
+                                <p className="mt-1 text-sm leading-relaxed text-ink-2">{b.desc}</p>
                             </div>
                         ))}
                     </div>
-                    <div className="text-center mt-6">
-                        <Link href="/how-it-works">
-                            <Button variant="outline" className="rounded-xl font-semibold">
-                                {t('home.learnMore')} <ChevronRight className="h-4 w-4 ml-1" />
-                            </Button>
-                        </Link>
-                    </div>
                 </section>
 
-                {/* ══════════════════════════════════ DUAL CTA ══ */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                    {/* Farmer CTA */}
-                    <div className="relative bg-gradient-to-br from-blue-700 to-blue-600 rounded-3xl p-7 text-white shadow-lg overflow-hidden">
-                        <div className="absolute -right-6 -bottom-6 text-[120px] opacity-10 select-none">🌾</div>
-                        <div className="absolute top-4 right-4">
-                            <Badge className="bg-blue-500/50 text-white border-0 text-[10px]">{t('home.forFarmers')}</Badge>
-                        </div>
-                        <div className="relative z-10">
-                            <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center mb-4">
-                                <Tractor className="h-6 w-6 text-white" />
-                            </div>
-                            <h3 className="text-2xl font-black mb-2">{t('home.rentToday')}</h3>
-                            <p className="text-blue-100 text-sm leading-relaxed mb-5">{t('home.rentTodayDesc')}</p>
-                            <Link href={isAuthenticated ? '/browse' : '/register'}>
-                                <Button className="bg-white text-blue-700 hover:bg-blue-50 font-bold rounded-xl shadow-md">
-                                    {isAuthenticated ? t('home.browseEquipment') : t('home.registerFarmer')} →
-                                </Button>
-                            </Link>
+                {/* ── How it works ── */}
+                <section>
+                    <SectionHead title={t('home.howItWorks')} subtitle={t('home.howItWorksSubtitle')} href="/how-it-works" linkLabel={t('home.learnMore')} />
+                    <ol className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
+                        {HOW_IT_WORKS.map(s => (
+                            <li key={s.step} className="border-t border-ink/10 py-6">
+                                <span className="font-mono text-sm text-ink-3 tabular-nums">{s.step}</span>
+                                <p className="mt-4 text-base font-medium text-ink">{s.title}</p>
+                                <p className="mt-1 text-sm leading-relaxed text-ink-2">{s.desc}</p>
+                            </li>
+                        ))}
+                    </ol>
+                </section>
+
+                {/* ── Farmers and owners ── */}
+                <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="flex flex-col rounded-2xl border border-ink/[0.08] bg-paper-card p-6 sm:p-8">
+                        <p className="text-sm text-ink-3">{t('home.forFarmers')}</p>
+                        <h3 className="mt-3 text-2xl font-medium leading-tight text-ink">{t('home.rentToday')}</h3>
+                        <p className="mt-3 max-w-md text-base leading-relaxed text-ink-2">{t('home.rentTodayDesc')}</p>
+                        <div className="mt-auto pt-8">
+                            <Button asChild className="h-11 px-5">
+                                <Link href={isAuthenticated ? '/browse' : '/register'}>
+                                    {isAuthenticated ? t('home.browseEquipment') : t('home.registerFarmer')}
+                                    <ArrowRight className="ml-2 h-4 w-4" strokeWidth={1.5} />
+                                </Link>
+                            </Button>
                         </div>
                     </div>
 
-                    {/* Owner CTA */}
-                    <div className="relative bg-gradient-to-br from-green-800 to-green-700 rounded-3xl p-7 text-white shadow-lg overflow-hidden">
-                        <div className="absolute -right-6 -bottom-6 text-[120px] opacity-10 select-none">🚜</div>
-                        <div className="absolute top-4 right-4">
-                            <Badge className="bg-green-600/50 text-white border-0 text-[10px]">{t('home.forOwners')}</Badge>
-                        </div>
-                        <div className="relative z-10">
-                            <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center mb-4">
-                                <IndianRupee className="h-6 w-6 text-white" />
-                            </div>
-                            <h3 className="text-2xl font-black mb-2">{t('home.earnFromFleet')}</h3>
-                            <p className="text-green-100 text-sm leading-relaxed mb-5">{t('home.earnDesc')}</p>
-                            <Link href={isAuthenticated && user?.role === 'owner' ? '/add-equipment' : '/register'}>
-                                <Button className="bg-white text-green-700 hover:bg-green-50 font-bold rounded-xl shadow-md">
-                                    {isAuthenticated && user?.role === 'owner' ? t('home.listEquipment') : t('home.becomeOwner')} →
-                                </Button>
-                            </Link>
+                    <div className="flex flex-col rounded-2xl border border-ink/[0.08] bg-paper-card p-6 sm:p-8">
+                        <p className="text-sm text-ink-3">{t('home.forOwners')}</p>
+                        <h3 className="mt-3 text-2xl font-medium leading-tight text-ink">{t('home.earnFromFleet')}</h3>
+                        <p className="mt-3 max-w-md text-base leading-relaxed text-ink-2">{t('home.earnDesc')}</p>
+                        <div className="mt-auto pt-8">
+                            <Button asChild variant="outline" className="h-11 px-5">
+                                <Link href={isAuthenticated && user?.role === 'owner' ? '/add-equipment' : '/register'}>
+                                    {isAuthenticated && user?.role === 'owner' ? t('home.listEquipment') : t('home.becomeOwner')}
+                                    <ArrowRight className="ml-2 h-4 w-4" strokeWidth={1.5} />
+                                </Link>
+                            </Button>
                         </div>
                     </div>
-                </div>
-
-                <div className="h-2" />
+                </section>
             </div>
-            <span className="hidden" aria-hidden><Quote size={0} /></span>
         </div>
     );
 }

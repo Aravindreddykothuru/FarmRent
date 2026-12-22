@@ -2,17 +2,23 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Tractor, Menu, X, Heart, Tag, ChevronDown, LogOut, Settings, LayoutDashboard, PlusCircle, BookOpen, MessageSquare, Wallet, Bell } from 'lucide-react';
+import {
+    Menu, X, Heart, Tag, ChevronDown, LogOut, Settings, LayoutDashboard,
+    PlusCircle, BookOpen, MessageSquare, Wallet, Bell, ArrowLeftRight,
+    type LucideIcon,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import NotificationBell from '@/components/NotificationBell';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import Logo from '@/components/brand/Logo';
 import { nodeApi } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { useClickOutside } from '@/hooks/useClickOutside';
+
 function useWishlistCount(isAuthenticated: boolean) {
     const [count, setCount] = useState(0);
     useEffect(() => {
@@ -20,6 +26,38 @@ function useWishlistCount(isAuthenticated: boolean) {
         nodeApi.get<any>('/favorites/ids').then(r => setCount((r?.ids ?? []).length)).catch(() => {});
     }, [isAuthenticated]);
     return count;
+}
+
+/** One row style for every menu link, so icons sit in one column and labels on one line. */
+function MenuRow({ href, icon: Icon, label, onClick, active, trailing }: {
+    href: string; icon: LucideIcon; label: string; onClick?: () => void; active?: boolean; trailing?: React.ReactNode;
+}) {
+    return (
+        <Link
+            href={href}
+            role="menuitem"
+            onClick={onClick}
+            className={cn(
+                'flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors duration-150',
+                active ? 'bg-paper-raised text-ink' : 'text-ink-2 hover:bg-paper-raised hover:text-ink',
+            )}
+        >
+            <Icon className="h-4 w-4 flex-shrink-0 text-ink-3" strokeWidth={1.5} aria-hidden="true" />
+            <span className="truncate">{label}</span>
+            {trailing && <span className="ml-auto">{trailing}</span>}
+        </Link>
+    );
+}
+
+function Initial({ name, size = 'sm' }: { name?: string; size?: 'sm' | 'md' }) {
+    return (
+        <span className={cn(
+            'flex flex-shrink-0 items-center justify-center rounded-full bg-paper-raised font-medium text-ink-2',
+            size === 'sm' ? 'h-8 w-8 text-sm' : 'h-10 w-10 text-base',
+        )}>
+            {name?.[0]?.toUpperCase() || 'U'}
+        </span>
+    );
 }
 
 function ProfileDropdown({ user, onLogout }: { user: any; onLogout: () => void }) {
@@ -47,7 +85,7 @@ function ProfileDropdown({ user, onLogout }: { user: any; onLogout: () => void }
         try {
             await switchRole(targetRole);
             setOpen(false);
-            toast.success(`Switched to ${targetRole === 'owner' ? 'Owner' : 'Renter'} mode`);
+            toast.success(`Switched to ${targetRole === 'owner' ? 'owner' : 'renter'} mode`);
             router.push(targetRole === 'owner' ? '/dashboard/owner' : '/dashboard/farmer');
         } catch (err: unknown) {
             const msg = err instanceof Error ? err.message : 'Failed to switch mode';
@@ -59,8 +97,6 @@ function ProfileDropdown({ user, onLogout }: { user: any; onLogout: () => void }
         : user?.role === 'admin' ? '/dashboard/admin'
         : '/dashboard/farmer';
 
-    const initial = user?.name?.[0]?.toUpperCase() || 'U';
-
     return (
         <div className="relative" ref={containerRef}>
             <button
@@ -70,13 +106,11 @@ function ProfileDropdown({ user, onLogout }: { user: any; onLogout: () => void }
                 aria-expanded={open}
                 aria-haspopup="true"
                 aria-label="User account menu"
-                className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-gray-100 transition-colors"
+                className="flex h-10 items-center gap-2 rounded-lg px-2 transition-colors duration-150 hover:bg-paper-raised"
             >
-                <div className="bg-gradient-to-br from-green-100 to-emerald-200 rounded-full h-8 w-8 flex items-center justify-center text-green-700 font-bold text-sm">
-                    {initial}
-                </div>
-                <span className="text-sm font-semibold text-gray-700 hidden lg:block">{user?.name?.split(' ')[0]}</span>
-                <ChevronDown className={cn('h-3.5 w-3.5 text-gray-400 transition-transform', open && 'rotate-180')} />
+                <Initial name={user?.name} />
+                <span className="hidden text-sm font-medium text-ink lg:block">{user?.name?.split(' ')[0]}</span>
+                <ChevronDown className={cn('h-4 w-4 text-ink-3 transition-transform duration-150', open && 'rotate-180')} strokeWidth={1.5} />
             </button>
 
             {open && (
@@ -84,100 +118,45 @@ function ProfileDropdown({ user, onLogout }: { user: any; onLogout: () => void }
                     role="menu"
                     aria-orientation="vertical"
                     aria-label="Profile navigation menu"
-                    className="absolute right-0 top-full mt-2 w-60 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50 overflow-hidden"
+                    className="animate-fade-in absolute right-0 top-full z-50 mt-2 w-64 rounded-xl border border-ink/10 bg-paper-card p-2 shadow-[0_12px_32px_-12px_rgba(31,27,22,0.24)]"
                 >
-                    {/* User info */}
-                    <div className="px-4 py-3 border-b border-gray-100">
-                        <p className="font-bold text-gray-900 text-sm">{user?.name}</p>
-                        <p className="text-xs text-gray-400 capitalize">{user?.role === 'owner' ? 'Owner' : 'Renter'}</p>
+                    <div className="px-3 pb-3 pt-2">
+                        <p className="text-sm font-medium text-ink">{user?.name}</p>
+                        <p className="text-sm text-ink-3">{user?.role === 'owner' ? 'Owner' : user?.role === 'admin' ? 'Admin' : 'Renter'}</p>
                     </div>
 
-                    {/* Quick Role Mode Switcher */}
-                    <div className="border-b border-gray-100">
-                        <button
-                            type="button"
-                            onClick={toggleRoleMode}
-                            className="w-full flex items-center justify-between px-4 py-2.5 text-xs font-semibold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 transition-colors"
-                        >
-                            <span>Switch to {user?.role === 'owner' ? '🌾 Renter Mode' : '🚜 Owner Mode'}</span>
-                            <span className="text-[10px] uppercase font-bold bg-emerald-200 text-emerald-900 px-1.5 py-0.5 rounded">
-                                Switch
-                            </span>
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        role="menuitem"
+                        onClick={toggleRoleMode}
+                        className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-ink-2 transition-colors duration-150 hover:bg-paper-raised hover:text-ink"
+                    >
+                        <ArrowLeftRight className="h-4 w-4 text-ink-3" strokeWidth={1.5} aria-hidden="true" />
+                        Switch to {user?.role === 'owner' ? 'renter' : 'owner'} mode
+                    </button>
 
-                    <div className="py-1">
-                        <Link
-                            href={dashboardHref}
-                            role="menuitem"
-                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                        >
-                            <LayoutDashboard className="h-4 w-4 text-green-600" /> {t('nav.dashboard')}
-                        </Link>
-                        <Link
-                            href="/bookings"
-                            role="menuitem"
-                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                        >
-                            <BookOpen className="h-4 w-4 text-blue-600" /> {t('nav.bookings')}
-                        </Link>
-                        <Link
-                            href="/chats"
-                            role="menuitem"
-                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                        >
-                            <MessageSquare className="h-4 w-4 text-green-600" /> {t('nav.messages')}
-                        </Link>
-                        <Link
-                            href="/wallet"
-                            role="menuitem"
-                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                        >
-                            <Wallet className="h-4 w-4 text-yellow-600" /> FarmWallet
-                        </Link>
-                        <Link
-                            href="/notifications"
-                            role="menuitem"
-                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                        >
-                            <Bell className="h-4 w-4 text-purple-600" /> Notifications
-                        </Link>
-                        <Link
-                            href="/offers"
-                            role="menuitem"
-                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                        >
-                            <Tag className="h-4 w-4 text-indigo-600" /> {t('nav.offers')}
-                        </Link>
-                        {user?.role === 'owner' && (
-                            <Link
-                                href="/add-equipment"
-                                role="menuitem"
-                                className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                            >
-                                <PlusCircle className="h-4 w-4 text-emerald-600" /> {t('nav.addEquipment')}
-                            </Link>
-                        )}
-                        <Link
-                            href="/dashboard/profile"
-                            role="menuitem"
-                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors"
-                        >
-                            <Settings className="h-4 w-4 text-gray-500" /> {t('nav.settings')}
-                        </Link>
-                    </div>
+                    <div className="my-2 h-px bg-ink/[0.08]" />
 
-                    <div className="border-t border-gray-100 py-1">
-                        <button
-                            type="button"
-                            role="menuitem"
-                            suppressHydrationWarning
-                            onClick={() => { setOpen(false); onLogout(); }}
-                            className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors text-left"
-                        >
-                            <LogOut className="h-4 w-4" /> {t('nav.logout')}
-                        </button>
-                    </div>
+                    <MenuRow href={dashboardHref} icon={LayoutDashboard} label={t('nav.dashboard')} />
+                    <MenuRow href="/bookings" icon={BookOpen} label={t('nav.bookings')} />
+                    <MenuRow href="/chats" icon={MessageSquare} label={t('nav.messages')} />
+                    <MenuRow href="/wallet" icon={Wallet} label="FarmWallet" />
+                    <MenuRow href="/notifications" icon={Bell} label="Notifications" />
+                    <MenuRow href="/offers" icon={Tag} label={t('nav.offers')} />
+                    {user?.role === 'owner' && <MenuRow href="/add-equipment" icon={PlusCircle} label={t('nav.addEquipment')} />}
+                    <MenuRow href="/dashboard/profile" icon={Settings} label={t('nav.settings')} />
+
+                    <div className="my-2 h-px bg-ink/[0.08]" />
+
+                    <button
+                        type="button"
+                        role="menuitem"
+                        suppressHydrationWarning
+                        onClick={() => { setOpen(false); onLogout(); }}
+                        className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-[#9b3b2a] transition-colors duration-150 hover:bg-[#f6e7e2]"
+                    >
+                        <LogOut className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" /> {t('nav.logout')}
+                    </button>
                 </div>
             )}
         </div>
@@ -211,199 +190,153 @@ export default function Navbar() {
         : user?.role === 'admin' ? '/dashboard/admin'
         : '/dashboard/farmer';
 
+    const close = () => setMobileOpen(false);
+
+    const desktopLink = (href: string, label: string, active: boolean) => (
+        <Link key={href} href={href}
+            aria-current={active ? 'page' : undefined}
+            className={cn(
+                'flex h-9 items-center rounded-lg px-3 text-sm transition-colors duration-150',
+                active ? 'bg-paper-raised text-ink' : 'text-ink-2 hover:bg-paper-raised hover:text-ink',
+            )}>
+            {label}
+        </Link>
+    );
+
+    const wishlistBadge = wishlistCount > 0 && (
+        <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 font-mono text-[10px] leading-none text-paper tabular-nums">
+            {wishlistCount > 9 ? '9+' : wishlistCount}
+        </span>
+    );
+
     return (
         <>
-            <nav className="sticky top-0 z-50 bg-surface/95 backdrop-blur-md border-b border-outline-variant/50 shadow-sm transition-colors duration-200">
-                <div className="container mx-auto px-4 lg:px-8 max-w-screen-xl">
-                    <div className="flex items-center justify-between h-16 gap-4">
-                        {/* Logo */}
-                        <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 group">
-                            <div className="bg-primary rounded-xl p-2 shadow-sm group-hover:bg-primary-container transition-colors">
-                                <Tractor className="h-5 w-5 text-on-primary" />
-                            </div>
-                            <span className="text-xl font-black text-primary tracking-tight">FarmRent</span>
+            <nav className="sticky top-0 z-50 border-b border-ink/[0.08] bg-paper/95 backdrop-blur-sm">
+                <div className="container mx-auto max-w-screen-xl px-4 lg:px-8">
+                    <div className="flex h-16 items-center justify-between gap-4">
+                        <Link href="/" className="flex-shrink-0 rounded-lg" aria-label="FarmRent home">
+                            <Logo />
                         </Link>
 
                         {/* Desktop nav links */}
-                        <div className="hidden md:flex items-center gap-1">
-                            {mainLinks.map(link => (
-                                <Link key={link.href} href={link.href}
-                                    className={cn('px-3.5 py-2 rounded-xl text-sm font-semibold transition-all',
-                                        isActive(link.href)
-                                            ? 'bg-primary-container/15 text-primary border-b-2 border-primary'
-                                            : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-high')}>
-                                    {link.label}
-                                </Link>
-                            ))}
-                            {isAuthenticated && (
-                                <Link href={dashboardHref}
-                                    className={cn('px-3.5 py-2 rounded-xl text-sm font-semibold transition-all',
-                                        isActive('/dashboard')
-                                            ? 'bg-primary-container/15 text-primary border-b-2 border-primary'
-                                            : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-high')}>
-                                    {t('nav.dashboard')}
-                                </Link>
-                            )}
+                        <div className="hidden items-center gap-1 md:flex">
+                            {mainLinks.map(link => desktopLink(link.href, link.label, isActive(link.href)))}
+                            {isAuthenticated && desktopLink(dashboardHref, t('nav.dashboard'), isActive('/dashboard'))}
                         </div>
 
                         {/* Right side actions */}
-                        <div className="hidden md:flex items-center gap-2">
+                        <div className="hidden items-center gap-2 md:flex">
                             <LanguageSwitcher />
                             {isAuthenticated ? (
                                 <>
-                                    {/* Wishlist */}
                                     <Link href="/wishlist" aria-label={`Wishlist${wishlistCount > 0 ? `, ${wishlistCount} items` : ''}`}
-                                        className="relative h-9 w-9 flex items-center justify-center rounded-xl hover:bg-gray-100 transition-colors">
-                                        <Heart className={cn('h-5 w-5', wishlistCount > 0 ? 'text-red-500 fill-red-500' : 'text-gray-500')} />
-                                        {wishlistCount > 0 && (
-                                            <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[9px] font-black rounded-full h-4 w-4 flex items-center justify-center leading-none">
-                                                {wishlistCount > 9 ? '9+' : wishlistCount}
-                                            </span>
-                                        )}
+                                        className="relative flex h-10 w-10 items-center justify-center rounded-lg text-ink-2 transition-colors duration-150 hover:bg-paper-raised hover:text-ink">
+                                        <Heart className="h-[18px] w-[18px]" strokeWidth={1.5} />
+                                        {wishlistBadge}
                                     </Link>
-
                                     <NotificationBell />
-
                                     <ProfileDropdown user={user} onLogout={handleLogout} />
                                 </>
                             ) : (
                                 <>
-                                    <Link href="/login"><Button variant="ghost" size="sm" className="font-semibold">{t('nav.login')}</Button></Link>
-                                    <Link href="/register"><Button size="sm" className="bg-green-700 hover:bg-green-800 font-bold rounded-xl">{t('nav.register')}</Button></Link>
+                                    <Link href="/login" className="flex h-9 items-center rounded-lg px-3 text-sm text-ink-2 transition-colors duration-150 hover:text-ink">
+                                        {t('nav.login')}
+                                    </Link>
+                                    <Button asChild size="sm" className="px-4">
+                                        <Link href="/register">{t('nav.register')}</Link>
+                                    </Button>
                                 </>
                             )}
                         </div>
 
-                        {/* Mobile right: wishlist + hamburger */}
-                        <div className="md:hidden flex items-center gap-1">
+                        {/* Mobile right: wishlist + menu */}
+                        <div className="flex items-center gap-1 md:hidden">
                             {isAuthenticated && (
-                                <Link href="/wishlist" aria-label="Wishlist" className="relative h-9 w-9 flex items-center justify-center rounded-xl hover:bg-gray-100">
-                                    <Heart className={cn('h-5 w-5', wishlistCount > 0 ? 'text-red-500 fill-red-500' : 'text-gray-500')} />
-                                    {wishlistCount > 0 && (
-                                        <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[9px] font-black rounded-full h-4 w-4 flex items-center justify-center">
-                                            {wishlistCount > 9 ? '9+' : wishlistCount}
-                                        </span>
-                                    )}
+                                <Link href="/wishlist" aria-label="Wishlist" className="relative flex h-10 w-10 items-center justify-center rounded-lg text-ink-2 hover:bg-paper-raised">
+                                    <Heart className="h-5 w-5" strokeWidth={1.5} />
+                                    {wishlistBadge}
                                 </Link>
                             )}
                             <button type="button" suppressHydrationWarning aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-                                className="h-9 w-9 flex items-center justify-center rounded-xl hover:bg-gray-100 transition-colors"
+                                aria-expanded={mobileOpen}
+                                className="flex h-10 w-10 items-center justify-center rounded-lg text-ink transition-colors duration-150 hover:bg-paper-raised"
                                 onClick={() => setMobileOpen(!mobileOpen)}>
-                                {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                                {mobileOpen ? <X className="h-5 w-5" strokeWidth={1.5} /> : <Menu className="h-5 w-5" strokeWidth={1.5} />}
                             </button>
                         </div>
                     </div>
                 </div>
             </nav>
 
-            {/* Mobile drawer overlay */}
+            {/* Mobile drawer */}
             {mobileOpen && (
                 <div className="fixed inset-0 z-40 md:hidden">
-                    <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
-                    <div className="absolute inset-y-0 right-0 w-72 bg-white shadow-2xl flex flex-col">
-                        {/* Drawer header */}
-                        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-                            <span className="font-black text-green-700 text-lg">FarmRent</span>
+                    <div className="animate-fade-in absolute inset-0 bg-ink/40" onClick={close} />
+                    <div className="absolute inset-y-0 right-0 flex w-72 flex-col bg-paper-card shadow-[0_0_40px_rgba(31,27,22,0.2)]">
+                        <div className="flex h-16 items-center justify-between border-b border-ink/[0.08] px-4">
+                            <Logo />
                             <button type="button" suppressHydrationWarning aria-label="Close menu"
-                                onClick={() => setMobileOpen(false)}
-                                className="h-8 w-8 flex items-center justify-center rounded-xl hover:bg-gray-100">
-                                <X className="h-5 w-5" />
+                                onClick={close}
+                                className="flex h-10 w-10 items-center justify-center rounded-lg text-ink hover:bg-paper-raised">
+                                <X className="h-5 w-5" strokeWidth={1.5} />
                             </button>
                         </div>
 
-                        {/* User info */}
                         {isAuthenticated && user && (
-                            <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-3">
-                                <div className="bg-gradient-to-br from-green-100 to-emerald-200 rounded-full h-10 w-10 flex items-center justify-center text-green-700 font-bold">
-                                    {user.name?.[0]?.toUpperCase()}
-                                </div>
-                                <div>
-                                    <p className="font-bold text-gray-900 text-sm">{user.name}</p>
-                                    <p className="text-xs text-gray-400 capitalize">{user.role}</p>
+                            <div className="flex items-center gap-3 border-b border-ink/[0.08] px-4 py-4">
+                                <Initial name={user.name} size="md" />
+                                <div className="min-w-0">
+                                    <p className="truncate text-sm font-medium text-ink">{user.name}</p>
+                                    <p className="text-sm capitalize text-ink-3">{user.role === 'farmer' ? 'renter' : user.role}</p>
                                 </div>
                             </div>
                         )}
 
-                        {/* Nav links */}
-                        <div className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
+                        <div className="flex-1 space-y-1 overflow-y-auto px-2 py-3" role="menu">
                             {mainLinks.map(link => (
-                                <Link key={link.href} href={link.href} onClick={() => setMobileOpen(false)}
-                                    className={cn('flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold transition-colors',
-                                        isActive(link.href) ? 'bg-green-50 text-green-700' : 'text-gray-700 hover:bg-gray-50')}>
+                                <Link key={link.href} href={link.href} onClick={close}
+                                    className={cn('flex h-11 items-center rounded-lg px-3 text-base transition-colors duration-150',
+                                        isActive(link.href) ? 'bg-paper-raised text-ink' : 'text-ink-2 hover:bg-paper-raised hover:text-ink')}>
                                     {link.label}
                                 </Link>
                             ))}
                             {isAuthenticated && (
                                 <>
-                                    <Link href={dashboardHref} onClick={() => setMobileOpen(false)}
-                                        className={cn('flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold',
-                                            isActive('/dashboard') ? 'bg-green-50 text-green-700' : 'text-gray-700 hover:bg-gray-50')}>
-                                        <LayoutDashboard className="h-4 w-4" /> {t('nav.dashboard')}
-                                    </Link>
-                                    <Link href="/bookings" onClick={() => setMobileOpen(false)}
-                                        className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">
-                                        <BookOpen className="h-4 w-4 text-blue-600" /> {t('nav.bookings')}
-                                    </Link>
-                                    <Link href="/chats" onClick={() => setMobileOpen(false)}
-                                        className={cn('flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold',
-                                            isActive('/chats') ? 'bg-green-50 text-green-700' : 'text-gray-700 hover:bg-gray-50')}>
-                                        <MessageSquare className="h-4 w-4 text-green-600" /> {t('nav.messages')}
-                                    </Link>
-                                    <Link href="/wallet" onClick={() => setMobileOpen(false)}
-                                        className={cn('flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold',
-                                            isActive('/wallet') ? 'bg-green-50 text-green-700' : 'text-gray-700 hover:bg-gray-50')}>
-                                        <Wallet className="h-4 w-4 text-yellow-600" /> FarmWallet
-                                    </Link>
-                                    <Link href="/notifications" onClick={() => setMobileOpen(false)}
-                                        className={cn('flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold',
-                                            isActive('/notifications') ? 'bg-green-50 text-green-700' : 'text-gray-700 hover:bg-gray-50')}>
-                                        <Bell className="h-4 w-4 text-purple-600" /> Notifications
-                                    </Link>
-                                    <Link href="/wishlist" onClick={() => setMobileOpen(false)}
-                                        className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">
-                                        <Heart className="h-4 w-4 text-red-500" /> {t('nav.wishlist')}
-                                        {wishlistCount > 0 && (
-                                            <span className="ml-auto bg-red-500 text-white text-[10px] font-bold rounded-full px-1.5 py-px">{wishlistCount}</span>
-                                        )}
-                                    </Link>
-                                    <Link href="/offers" onClick={() => setMobileOpen(false)}
-                                        className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">
-                                        <Tag className="h-4 w-4 text-indigo-600" /> {t('nav.offers')}
-                                    </Link>
+                                    <div className="mx-3 my-2 h-px bg-ink/[0.08]" />
+                                    <MenuRow href={dashboardHref} icon={LayoutDashboard} label={t('nav.dashboard')} onClick={close} active={isActive('/dashboard')} />
+                                    <MenuRow href="/bookings" icon={BookOpen} label={t('nav.bookings')} onClick={close} active={isActive('/bookings')} />
+                                    <MenuRow href="/chats" icon={MessageSquare} label={t('nav.messages')} onClick={close} active={isActive('/chats')} />
+                                    <MenuRow href="/wallet" icon={Wallet} label="FarmWallet" onClick={close} active={isActive('/wallet')} />
+                                    <MenuRow href="/notifications" icon={Bell} label="Notifications" onClick={close} active={isActive('/notifications')} />
+                                    <MenuRow href="/wishlist" icon={Heart} label={t('nav.wishlist')} onClick={close} active={isActive('/wishlist')}
+                                        trailing={wishlistCount > 0 ? <span className="font-mono text-xs text-ink-3 tabular-nums">{wishlistCount}</span> : undefined} />
+                                    <MenuRow href="/offers" icon={Tag} label={t('nav.offers')} onClick={close} active={isActive('/offers')} />
                                     {user?.role === 'owner' && (
-                                        <Link href="/add-equipment" onClick={() => setMobileOpen(false)}
-                                            className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">
-                                            <PlusCircle className="h-4 w-4 text-emerald-600" /> {t('nav.addEquipment')}
-                                        </Link>
+                                        <MenuRow href="/add-equipment" icon={PlusCircle} label={t('nav.addEquipment')} onClick={close} />
                                     )}
-                                    <Link href="/dashboard/profile" onClick={() => setMobileOpen(false)}
-                                        className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">
-                                        <Settings className="h-4 w-4 text-gray-500" /> {t('nav.settings')}
-                                    </Link>
+                                    <MenuRow href="/dashboard/profile" icon={Settings} label={t('nav.settings')} onClick={close} />
                                 </>
                             )}
                         </div>
 
-                        {/* Language switcher (mobile) */}
-                        <div className="px-4 pb-2 border-t border-gray-100 pt-3">
+                        <div className="border-t border-ink/[0.08] px-4 pb-2 pt-3">
                             <LanguageSwitcher />
                         </div>
 
-                        {/* Bottom auth */}
-                        <div className="px-4 py-4 border-t border-gray-100">
+                        <div className="border-t border-ink/[0.08] p-4">
                             {isAuthenticated ? (
                                 <button type="button" suppressHydrationWarning onClick={handleLogout}
-                                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-red-200 text-red-600 text-sm font-bold hover:bg-red-50 transition-colors">
-                                    <LogOut className="h-4 w-4" /> {t('nav.logout')}
+                                    className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-ink/10 text-sm text-[#9b3b2a] transition-colors duration-150 hover:bg-[#f6e7e2]">
+                                    <LogOut className="h-4 w-4" strokeWidth={1.5} /> {t('nav.logout')}
                                 </button>
                             ) : (
                                 <div className="flex gap-2">
-                                    <Link href="/login" className="flex-1" onClick={() => setMobileOpen(false)}>
-                                        <Button variant="outline" className="w-full font-semibold">{t('nav.login')}</Button>
-                                    </Link>
-                                    <Link href="/register" className="flex-1" onClick={() => setMobileOpen(false)}>
-                                        <Button className="w-full bg-green-700 hover:bg-green-800 font-bold">{t('nav.register')}</Button>
-                                    </Link>
+                                    <Button asChild variant="outline" className="h-11 flex-1">
+                                        <Link href="/login" onClick={close}>{t('nav.login')}</Link>
+                                    </Button>
+                                    <Button asChild className="h-11 flex-1">
+                                        <Link href="/register" onClick={close}>{t('nav.register')}</Link>
+                                    </Button>
                                 </div>
                             )}
                         </div>
