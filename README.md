@@ -394,6 +394,7 @@ DATABASE_URL="postgresql://postgres.<project-ref>:[PASSWORD]@aws-0-[region].pool
 
 - The migration runner is strictly **idempotent**, acquires a PostgreSQL advisory lock, records SHA-256 checksums in `schema_migrations`, and skips already-applied migrations.
 - The Render build process does not run migrations automatically, ensuring production schema changes are reviewed and applied with backups.
+- Supabase's Security and Performance Advisors should show no errors or warnings. Migration `0007` cleared the last ones: PostGIS, btree_gist and pgcrypto live in the `extensions` schema (never `public`), every function pins its `search_path`, every table carries a restrictive `api_only` policy that shuts out `anon` and `authenticated`, and every foreign key has an index. `__tests__/integration/database-access.test.js` checks the same rules, so a new migration that breaks one fails CI. Expect "Unused Index" notes while traffic is low: they mean an index hasn't been needed yet, not that it should be dropped.
 
 ---
 
