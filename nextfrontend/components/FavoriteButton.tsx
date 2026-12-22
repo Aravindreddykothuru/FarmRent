@@ -49,24 +49,25 @@ export default function FavoriteButton({ equipmentId, initialFavorited = false, 
         }
     };
 
-    const iconSize = size === 'sm' ? 'h-4 w-4' : 'h-[18px] w-[18px]';
-    const btnSize  = size === 'sm' ? 'h-8 w-8' : 'h-10 w-10';
+    const iconSize = size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4';
+    const btnSize  = size === 'sm' ? 'h-7 w-7'     : 'h-9 w-9';
 
     return (
         <button
             type="button"
             aria-label={favorited ? t('equipment.removeFromWishlist') : t('equipment.addToWishlist')}
-            aria-pressed={favorited}
             onClick={toggle}
             disabled={loading}
             className={cn(
-                'flex items-center justify-center rounded-full bg-paper-card/95 shadow-[0_1px_3px_rgba(31,27,22,0.16)] transition-colors duration-150',
-                favorited ? 'text-[#9b3b2a]' : 'text-ink-2 hover:text-ink',
+                'flex items-center justify-center rounded-full transition-all shadow-md backdrop-blur-sm',
+                favorited
+                    ? 'bg-red-500 text-white hover:bg-red-600'
+                    : 'bg-white/90 text-gray-500 hover:bg-white hover:text-red-500',
                 btnSize,
                 className
             )}
         >
-            <Heart className={cn(iconSize, favorited && 'fill-current')} strokeWidth={1.5} />
+            <Heart className={cn(iconSize, favorited && 'fill-white')} />
         </button>
     );
 }

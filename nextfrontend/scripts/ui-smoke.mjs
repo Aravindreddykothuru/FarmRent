@@ -410,7 +410,7 @@ async function main() {
                 const logoutResponse = page
                     .waitForResponse((r) => new URL(r.url()).pathname === '/api/v1/auth/logout', { timeout: 30_000 })
                     .catch(() => null);
-                await page.getByRole('menuitem', { name: /Sign out/i }).click();
+                await page.getByRole('menuitem', { name: /Sign Out/ }).click();
                 const logout = await logoutResponse;
                 try {
                     await page.waitForURL((url) => url.pathname === '/login', { timeout: 30_000 });

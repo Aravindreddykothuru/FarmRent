@@ -46,7 +46,7 @@ async function lookupPincode(pincode: string): Promise<PincodeResult | null> {
     };
 }
 
-export default function PincodeField({ value: valueProp, onChange, onResolved, label = 'PIN code', required, className, error, tone = 'light' }: Props) {
+export default function PincodeField({ value: valueProp, onChange, onResolved, label = 'PIN Code', required, className, error, tone = 'light' }: Props) {
     const dark = tone === 'dark';
     const [internalValue, setInternalValue] = useState('');
     const value = valueProp ?? internalValue;
@@ -92,8 +92,8 @@ export default function PincodeField({ value: valueProp, onChange, onResolved, l
 
     return (
         <div className={className}>
-            <Label htmlFor="pincode-input" className={`mb-1.5 block text-base font-medium ${dark ? 'text-green-50' : 'text-ink'}`}>
-                {label} {required && <span className="text-ink-3">*</span>}
+            <Label htmlFor="pincode-input" className={`mb-1.5 block text-base font-semibold ${dark ? 'text-green-50' : 'text-gray-800'}`}>
+                {label} {required && <span className="text-red-500">*</span>}
             </Label>
             <div className="relative">
                 <Input
@@ -104,29 +104,29 @@ export default function PincodeField({ value: valueProp, onChange, onResolved, l
                     placeholder="6-digit PIN code"
                     value={value}
                     onChange={e => handleChange(e.target.value)}
-                    className={`h-12 rounded-[10px] pr-10 text-base ${dark ? 'border-white/20 bg-white/10 text-white placeholder:text-green-100/50 focus-visible:ring-green-300' : 'border-ink/15 bg-paper-card font-mono text-ink placeholder:font-sans placeholder:text-ink-3 focus-visible:ring-field'} ${error ? 'border-[#b4533a]' : ''}`}
+                    className={`h-12 rounded-xl pr-10 text-base ${dark ? 'border-white/20 bg-white/10 text-white placeholder:text-green-100/50 focus-visible:ring-green-300' : 'border-gray-300'} ${error ? 'border-red-400' : ''}`}
                 />
                 <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                    {status === 'loading' && <Loader2 className="h-5 w-5 animate-spin text-ink-3" strokeWidth={1.5} />}
-                    {status === 'found'   && <CheckCircle2 className="h-5 w-5 text-field" strokeWidth={1.5} />}
-                    {status === 'invalid' && <XCircle className="h-5 w-5 text-[#9b3b2a]" strokeWidth={1.5} />}
+                    {status === 'loading' && <Loader2 className="h-5 w-5 animate-spin text-gray-500" />}
+                    {status === 'found'   && <CheckCircle2 className="h-5 w-5 text-green-600" />}
+                    {status === 'invalid' && <XCircle className="h-5 w-5 text-red-600" />}
                 </div>
             </div>
 
             {/* Feedback message */}
             {status === 'found' && result && (
-                <p className={`mt-1.5 flex items-center gap-1.5 text-sm font-medium ${dark ? 'text-green-200' : 'text-field'}`}>
-                    <CheckCircle2 className="h-4 w-4" strokeWidth={1.5} />
+                <p className={`mt-1.5 flex items-center gap-1.5 text-sm font-medium ${dark ? 'text-green-200' : 'text-green-800'}`}>
+                    <CheckCircle2 className="h-3 w-3" />
                     Location found: {result.town}, {result.state}
                 </p>
             )}
             {status === 'invalid' && (
-                <p className={`mt-1.5 flex items-center gap-1.5 text-sm ${dark ? 'text-red-300' : 'text-[#9b3b2a]'}`}>
-                    <XCircle className="h-4 w-4" strokeWidth={1.5} />
+                <p className={`mt-1.5 flex items-center gap-1.5 text-sm ${dark ? 'text-red-300' : 'text-red-600'}`}>
+                    <XCircle className="h-3 w-3" />
                     Invalid PIN code — please check
                 </p>
             )}
-            {error && <p className="mt-1.5 text-sm text-[#9b3b2a]">{error}</p>}
+            {error && <p className="text-sm text-red-600 mt-1.5">{error}</p>}
         </div>
     );
 }

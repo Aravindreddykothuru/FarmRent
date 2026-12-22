@@ -145,7 +145,7 @@ export default function ChatsPage() {
 
                 {!loading && error && (
                     <EmptyState
-                        icon={MessageSquare}
+                        icon="💬"
                         title={t('chats.loadError')}
                         description={t('chats.loadErrorDesc')}
                         action={{ label: t('chats.retry'), onClick: load }}
@@ -154,7 +154,7 @@ export default function ChatsPage() {
 
                 {!loading && !error && filtered.length === 0 && (
                     <EmptyState
-                        icon={MessageSquare}
+                        icon="💬"
                         title={search ? t('chats.noMatch') : t('chats.noConversations')}
                         description={search ? t('chats.tryDifferent') : t('chats.startConversation')}
                         action={!search ? { label: t('chats.browseEquipment'), onClick: () => router.push('/browse') } : undefined}

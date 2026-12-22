@@ -5,63 +5,59 @@
 @tailwind components;
 @tailwind utilities;
 
-/*
- * ── Colour ─────────────────────────────────────────────────────────────────
- * Warm paper neutrals, one field-green accent. The public pages use the fixed
- * Tailwind colours paper / ink / field (tailwind.config.js); the variables below
- * keep the older logged-in screens on the same warm ramp.
- */
+/* ── CSS Variables (Stitch Agro-Modernist System) ─────────────────────────── */
 :root {
-  --background:               #f7f4ee;
-  --foreground:               #1f1b16;
-  --brand:                    #2d6a2f;
-  --brand-dark:               #1f1b16;
-  --brand-light:              #e7eddf;
-  --brand-accent:             #5e554a;
+  /* Brand Tokens */
+  --background:               #f7fbf0;
+  --foreground:               #181d17;
+  --brand:                    #0d631b;
+  --brand-dark:               #002204;
+  --brand-light:              #cbffc2;
+  --brand-accent:             #75584d;
 
-  --primary-container:        #2d6a2f;
-  --primary-fixed:            #e7eddf;
-  --primary-fixed-dim:        #cfdcc3;
+  /* Extended Surface & Elevation Tokens */
+  --primary-container:        #2e7d32;
+  --primary-fixed:            #a3f69c;
+  --primary-fixed-dim:        #88d982;
 
-  --secondary-container:      #efe9df;
-  --secondary-fixed:          #efe9df;
+  --secondary-container:      #fed7ca;
+  --secondary-fixed:          #ffdbce;
 
-  --tertiary:                 #8a4a2f;
-  --tertiary-container:       #a4502c;
+  --tertiary:                 #923357;
+  --tertiary-container:       #b14b6f;
 
-  --surface-container:        #efe9df;
-  --surface-container-low:    #f3efe8;
-  --surface-container-high:   #e9e2d6;
-  --surface-container-highest:#e3dbce;
-  --surface-dim:              #dcd4c6;
-  --surface-variant:          #e9e2d6;
+  --surface-container:        #ebefe5;
+  --surface-container-low:    #f1f5eb;
+  --surface-container-high:   #e5eadf;
+  --surface-container-highest:#e0e4da;
+  --surface-dim:              #d7dbd2;
+  --surface-variant:          #e0e4da;
 
-  --on-surface-variant:       #5e554a;
+  --on-surface-variant:       #40493d;
   --on-primary:               #ffffff;
 
-  --outline:                  #736a5e;
-  --outline-variant:          #d6cdbf;
-  --inverse-surface:          #1c1a18;
-
-  --ease-out:                 cubic-bezier(0.22, 1, 0.36, 1);
+  --outline:                  #707a6c;
+  --outline-variant:          #bfcaba;
+  --inverse-surface:          #2d322b;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background:             #12110f;
-    --foreground:             #efe9de;
+    --background:             #181d17;
+    --foreground:             #f7fbf0;
 
-    --surface-container:      #1c1a18;
-    --surface-container-low:  #161513;
-    --surface-container-high: #262421;
-    --surface-container-highest: #2e2b28;
-    --surface-dim:            #0e0d0c;
-    --surface-variant:        #262421;
+    /* Dark Mode Elevated Surface Adaptations */
+    --surface-container:      #212720;
+    --surface-container-low:  #1d221c;
+    --surface-container-high: #293027;
+    --surface-container-highest: #323a30;
+    --surface-dim:            #121611;
+    --surface-variant:        #2d352b;
 
-    --on-surface-variant:     #aaa398;
-    --outline:                #8a847a;
-    --outline-variant:        #3a3632;
-    --inverse-surface:        #1c1a18;
+    --on-surface-variant:     #c0c9bb;
+    --outline:                #899484;
+    --outline-variant:        #40493d;
+    --inverse-surface:        #e0e4da;
   }
 }
 
@@ -75,38 +71,52 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), system-ui, -apple-system, 'Segoe UI', 'Noto Sans', sans-serif;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
 }
 
-/* ── Scrollbar ────────────────────────────────────────────────────────────── */
-::-webkit-scrollbar               { width: 8px; height: 8px; }
-::-webkit-scrollbar-track         { background: transparent; }
-::-webkit-scrollbar-thumb         { background: rgba(31, 27, 22, 0.18); border-radius: 8px; }
-::-webkit-scrollbar-thumb:hover   { background: rgba(31, 27, 22, 0.32); }
+/* ── Custom scrollbar ─────────────────────────────────────────────────────── */
+::-webkit-scrollbar               { width: 6px; height: 6px; }
+::-webkit-scrollbar-track         { background: #ebefe5; }
+::-webkit-scrollbar-thumb         { background: #0d631b; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover   { background: #2e7d32; }
 
 /* ── Focus ring ───────────────────────────────────────────────────────────── */
 *:focus-visible {
-  outline: 2px solid #2d6a2f;
+  outline: 2px solid #0d631b;
   outline-offset: 2px;
 }
 
-/* ── Card ─────────────────────────────────────────────────────────────────── */
+/* ── Stitch Ambient Elevation Cards ────────────────────────────────────────── */
 .stitch-card {
-  background: #fdfbf7;
-  border-radius: 16px;
-  border: 1px solid rgba(31, 27, 22, 0.08);
-  box-shadow: 0 1px 2px rgba(31, 27, 22, 0.04);
-  transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+  background: #ffffff;
+  border-radius: 1rem;
+  border: 1px solid #e0e4da;
+  box-shadow: 0 4px 20px -2px rgba(13, 99, 27, 0.05);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .stitch-card:hover {
-  border-color: rgba(31, 27, 22, 0.16);
-  box-shadow: 0 6px 16px -8px rgba(31, 27, 22, 0.16);
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px -4px rgba(13, 99, 27, 0.12);
+  border-color: #bfcaba;
 }
 
-/* ── Entrance: one short fade and rise for the main content ───────────────── */
+/* ── Gradient text utility ────────────────────────────────────────────────── */
+.gradient-text {
+  background: linear-gradient(135deg, #15803d 0%, #22c55e 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Hero cross-hatch pattern ─────────────────────────────────────────────── */
+.hero-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ── Animations ───────────────────────────────────────────────────────────── */
 @keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(24px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
@@ -115,16 +125,34 @@ body {
   to   { opacity: 1; }
 }
 
-.animate-fade-in-up  { animation: fadeInUp 400ms var(--ease-out) both; }
-.animate-fade-in     { animation: fadeIn   300ms var(--ease-out) both; }
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
 
-.animation-delay-100 { animation-delay: 60ms; }
-.animation-delay-200 { animation-delay: 120ms; }
+.animate-fade-in-up  { animation: fadeInUp 0.55s ease-out both; }
+.animate-fade-in     { animation: fadeIn   0.4s  ease-out both; }
 
-@media (prefers-reduced-motion: reduce) {
-  .animate-fade-in-up, .animate-fade-in { animation: none; }
+.animation-delay-100 { animation-delay: 0.10s; }
+.animation-delay-200 { animation-delay: 0.20s; }
+.animation-delay-300 { animation-delay: 0.30s; }
+.animation-delay-400 { animation-delay: 0.40s; }
+
+/* ── Shimmer skeleton ─────────────────────────────────────────────────────── */
+.shimmer {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% auto;
+  animation: shimmer 1.5s infinite linear;
+}
+
+/* ── Glass card ───────────────────────────────────────────────────────────── */
+.glass {
+  background: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 /* ── Hide scrollbar (horizontal scroll containers) ───────────────────────── */
 .no-scrollbar::-webkit-scrollbar { display: none; }
-.no-scrollbar                    { -ms-overflow-style: none; scrollbar-width: none; }
+.no-scrollbar                    { -ms-overflow-style: none; }

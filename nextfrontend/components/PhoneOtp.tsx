@@ -98,10 +98,10 @@ export function OtpInput({
                         const filled = setDigits(e.clipboardData.getData('text'));
                         boxes.current[Math.min(filled.length, OTP_LENGTH - 1)]?.focus();
                     }}
-                    className={`h-14 w-full min-w-0 rounded-[10px] border text-center font-mono text-2xl tabular-nums
+                    className={`h-14 w-full min-w-0 rounded-xl border-2 text-center text-2xl font-bold tabular-nums
                         focus:outline-none focus:ring-2 disabled:opacity-50
-                        ${dark ? 'bg-white/10 text-white focus:ring-green-300' : 'bg-paper-card text-ink focus:border-field focus:ring-field/30'}
-                        ${invalid ? 'border-[#b4533a]' : dark ? 'border-white/25' : 'border-ink/15'}`}
+                        ${dark ? 'bg-white/10 text-white focus:ring-green-300' : 'bg-white text-gray-900 focus:ring-green-500'}
+                        ${invalid ? 'border-red-400' : dark ? 'border-white/25' : 'border-gray-300'}`}
                 />
             ))}
         </div>
@@ -195,13 +195,13 @@ export function PhoneField({
     const dark = tone === 'dark';
     return (
         <div
-            className={`flex items-center overflow-hidden rounded-[10px] border focus-within:ring-2
-                ${dark ? 'bg-white/10 focus-within:ring-green-300' : 'bg-paper-card focus-within:border-field focus-within:ring-field/30'}
-                ${invalid ? 'border-[#b4533a]' : dark ? 'border-white/25' : 'border-ink/15'}`}
+            className={`flex items-center overflow-hidden rounded-xl border-2 focus-within:ring-2
+                ${dark ? 'bg-white/10 focus-within:ring-green-300' : 'bg-white focus-within:ring-green-500'}
+                ${invalid ? 'border-red-400' : dark ? 'border-white/25' : 'border-gray-300'}`}
         >
             <span
-                className={`flex h-12 select-none items-center border-r px-3 font-mono text-base ${
-                    dark ? 'border-white/20 bg-white/10 text-green-50' : 'border-ink/10 bg-paper-raised text-ink-2'
+                className={`flex h-12 select-none items-center border-r px-3 text-base font-semibold ${
+                    dark ? 'border-white/20 bg-white/10 text-green-50' : 'border-gray-300 bg-gray-100 text-gray-700'
                 }`}
             >
                 +91
@@ -218,7 +218,7 @@ export function PhoneField({
                 aria-invalid={!!invalid}
                 onChange={e => onChange(e.target.value.replace(/\D/g, '').slice(0, 10))}
                 className={`h-12 min-w-0 flex-1 bg-transparent px-3 text-base outline-none disabled:opacity-60 ${
-                    dark ? 'text-white placeholder:text-green-100/50' : 'text-ink placeholder:text-ink-3'
+                    dark ? 'text-white placeholder:text-green-100/50' : 'text-gray-900'
                 }`}
             />
         </div>

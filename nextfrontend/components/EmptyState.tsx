@@ -1,31 +1,24 @@
 'use client';
 import Link from 'next/link';
-import type { LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface EmptyStateProps {
-    icon?: LucideIcon;
+    icon?: string;
     title: string;
     description?: string;
     action?: { label: string; href?: string; onClick?: () => void };
 }
 
-export default function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) {
+export default function EmptyState({ icon = '🔍', title, description, action }: EmptyStateProps) {
     return (
-        <div className="flex flex-col items-center justify-center px-6 py-20 text-center">
-            {Icon && (
-                <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-paper-raised">
-                    <Icon className="h-5 w-5 text-ink-2" strokeWidth={1.5} aria-hidden="true" />
-                </span>
-            )}
-            <h3 className="text-lg font-medium text-ink">{title}</h3>
-            {description && <p className="mt-2 max-w-xs text-sm leading-relaxed text-ink-2">{description}</p>}
+        <div className="flex flex-col items-center justify-center py-20 px-6 text-center">
+            <div className="text-6xl mb-5">{icon}</div>
+            <h3 className="text-xl font-bold text-gray-900 mb-2">{title}</h3>
+            {description && <p className="text-gray-500 text-sm max-w-xs leading-relaxed mb-6">{description}</p>}
             {action && (
-                <div className="mt-6">
-                    {action.href
-                        ? <Button asChild className="h-11 px-5"><Link href={action.href}>{action.label}</Link></Button>
-                        : <Button className="h-11 px-5" onClick={action.onClick}>{action.label}</Button>}
-                </div>
+                action.href
+                    ? <Link href={action.href}><Button className="bg-green-700 hover:bg-green-800">{action.label}</Button></Link>
+                    : <Button className="bg-green-700 hover:bg-green-800" onClick={action.onClick}>{action.label}</Button>
             )}
         </div>
     );
