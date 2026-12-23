@@ -13,6 +13,7 @@ const { recordFailure, isLocked, clearFailures } = require('../lib/loginAttemptS
 const cacheManager = require('../lib/cacheManager');
 const { ROLE_IDS, USER_ROLES_SELECT, sortRoles, rolesFromUserRow } = require('../lib/roles');
 const sessionService = require('../services/auth-service/sessionService');
+const authTokenStore = require('../lib/authTokenStore');
 
 // Token TTLs (spec: 15 min access, 30 days refresh)
 const ACCESS_TOKEN_EXPIRY_SEC = 15 * 60;
@@ -45,8 +46,14 @@ function _memCleanup() {
 }
 
 // ── Redis helpers (with transparent in-memory fallback) ───────────────────────
+//
+// Refresh, email-verification and password-reset tokens (authTokenStore.isDurableKey) go to Postgres first: a
+// person holds a cookie or a link for them, and Redis here is a cache that can vanish. Redis and then process
+// memory only take them when the database cannot. Reads fall through the same way, which also keeps tokens
+// issued before the table existed working until they expire.
 
 async function redisSet(key, value, ttlSec) {
+    if (authTokenStore.isDurableKey(key) && (await authTokenStore.set(key, value, ttlSec))) return;
     try {
         if (!redisClient?.isReady) {
             throw new Error('Redis client not ready');
@@ -60,6 +67,10 @@ async function redisSet(key, value, ttlSec) {
 }
 
 async function redisGet(key) {
+    if (authTokenStore.isDurableKey(key)) {
+        const stored = await authTokenStore.get(key);
+        if (stored) return stored;
+    }
     try {
         if (!redisClient?.isReady) {
             throw new Error('Redis client not ready');
@@ -80,6 +91,7 @@ async function redisGet(key) {
 }
 
 async function redisDel(key) {
+    if (authTokenStore.isDurableKey(key)) await authTokenStore.del(key);
     try {
         if (redisClient?.isReady) {
             await redisClient.del(key);
@@ -110,6 +122,7 @@ async function redisKeys(pattern) {
 }
 
 async function revokeRefreshTokensForUser(userId) {
+    await authTokenStore.deleteForUser(userId, ['refresh']);
     for (const key of await redisKeys('rfsh:*')) {
         const value = await redisGet(key);
         if (value?.userId === userId) await redisDel(key);

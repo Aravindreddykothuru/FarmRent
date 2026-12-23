@@ -49,6 +49,10 @@ function nextEvent(socket, event, ms = 3000) {
     });
 }
 
+// Production runs one process on the in-memory adapter (the end-to-end acceptance run covers that). This suite
+// keeps the multi-process path honest by switching the Redis adapter on.
+process.env.SOCKET_IO_REDIS_ADAPTER = 'true';
+
 beforeAll(async () => {
     await resetRateLimits();
     const app = getApp();
