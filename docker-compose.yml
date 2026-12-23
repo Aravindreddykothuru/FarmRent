@@ -36,6 +36,8 @@ services:
     environment:
       PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/farmrent
       PGRST_DB_SCHEMAS: public
+      # As on Supabase: extensions (PostGIS, btree_gist) live in their own schema, which is searched but not served.
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
       PGRST_DB_ANON_ROLE: anon
       PGRST_JWT_SECRET: ${SUPABASE_JWT_SECRET:?SUPABASE_JWT_SECRET missing - run node scripts/setup-local-env.js}
       PGRST_DB_CHANNEL_ENABLED: "true"

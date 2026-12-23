@@ -292,7 +292,13 @@ const initializeSocket = (server) => {
         pingTimeout: HEARTBEAT_TIMEOUT,
     });
 
-    io.adapter(createAdapter(pubClient, subClient));
+    // The Redis adapter only matters when more than one server process shares the sockets. The site runs one,
+    // and with the adapter on, a Redis outage left every broadcast queued in the publisher's offline buffer for
+    // as long as Redis stayed away (three weeks, once). One process keeps the built-in in-memory adapter; set
+    // SOCKET_IO_REDIS_ADAPTER=true when running several.
+    if (process.env.SOCKET_IO_REDIS_ADAPTER === 'true') {
+        io.adapter(createAdapter(pubClient, subClient));
+    }
 
     const trackingNS = io.of('/tracking');
 

@@ -97,6 +97,35 @@ describe('authentication', () => {
         expect(afterBreach.body.error.code).toBe('SESSION_REVOKED');
     });
 
+    test('a sign-in survives Redis losing its data: refresh tokens live in Postgres, hashed', async () => {
+        // The Redis store on the host has no persistence and once sat suspended for three weeks; whenever it lost
+        // its keys, everyone was signed out. Wiping them here is what a restart of that store does.
+        const user = await createUser('farmer');
+        const loginRes = await request(getApp()).post('/api/v1/auth/login').send({ email: user.email, password: PASSWORD }).expect(200);
+        const refresh = cookieValue(loginRes, 'rfsh');
+
+        const { createClient } = require('redis');
+        const redis = createClient({ url: process.env.REDIS_URL });
+        await redis.connect();
+        try {
+            for (const pattern of ['rfsh:*', 'rotated_rfsh:*', 'sess:*']) {
+                for await (const keys of redis.scanIterator({ MATCH: pattern, COUNT: 500 })) {
+                    const batch = Array.isArray(keys) ? keys : [keys];
+                    if (batch.length) await redis.del(batch);
+                }
+            }
+        } finally {
+            await redis.quit();
+        }
+
+        const rotated = await request(getApp()).post('/api/v1/auth/refresh').set('Cookie', `rfsh=${refresh}`).expect(200);
+        expect(cookieValue(rotated, 'rfsh')).toBeTruthy();
+
+        const { rows } = await withDb((db) => db.query('SELECT kind, key_hash, data FROM auth_tokens WHERE user_id = $1', [user.id]));
+        expect(rows.map((r) => r.kind)).toEqual(expect.arrayContaining(['refresh', 'rotated_refresh']));
+        expect(JSON.stringify(rows)).not.toContain(refresh);
+    });
+
     test('logout clears the session: the cookie jar and the old access token both stop working', async () => {
         const user = await createUser('owner');
         const agent = request.agent(getApp());
