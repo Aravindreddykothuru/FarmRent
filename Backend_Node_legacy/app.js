@@ -129,6 +129,8 @@ function buildBackendApplication() {
     app.use('/api/v1/stats', require('./routes/stats'));
     app.use('/api/v1/weather', require('./services/weather-service/routes'));
     app.use('/api/v1/analytics', require('./services/analytics-service/routes'));
+    // Farm Assistant: voice and text questions in any Indian language, answered with FarmRent's own data.
+    app.use('/api/v1/assistant', auth(false), require('./routes/assistant'));
 
     // ── Phase 2–3 routes ──────────────────────────────────────────────────────
     app.use('/api/v1/messages', auth(true), require('./routes/messages'));
