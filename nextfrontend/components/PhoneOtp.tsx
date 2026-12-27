@@ -98,10 +98,13 @@ export function OtpInput({
                         const filled = setDigits(e.clipboardData.getData('text'));
                         boxes.current[Math.min(filled.length, OTP_LENGTH - 1)]?.focus();
                     }}
-                    className={`h-14 w-full min-w-0 rounded-xl border-2 text-center text-2xl font-bold tabular-nums
-                        focus:outline-none focus:ring-2 disabled:opacity-50
-                        ${dark ? 'bg-white/10 text-white focus:ring-green-300' : 'bg-white text-gray-900 focus:ring-green-500'}
-                        ${invalid ? 'border-red-400' : dark ? 'border-white/25' : 'border-gray-300'}`}
+                    className={dark
+                        ? `h-12 w-full min-w-0 rounded-lg border bg-white/[0.06] text-center text-xl font-semibold tabular-nums text-white
+                            focus:border-farm-leaf/60 focus:outline-none focus:ring-2 focus:ring-farm-leaf/30 disabled:opacity-50
+                            ${invalid ? 'border-red-400/80' : 'border-white/15'}`
+                        : `h-14 w-full min-w-0 rounded-xl border-2 bg-white text-center text-2xl font-bold tabular-nums text-gray-900
+                            focus:outline-none focus:ring-2 focus:ring-green-500 disabled:opacity-50
+                            ${invalid ? 'border-red-400' : 'border-gray-300'}`}
                 />
             ))}
         </div>
@@ -180,6 +183,7 @@ export function usePhoneOtp(purpose: OtpPurpose) {
 export function PhoneField({
     value,
     onChange,
+    onBlur,
     disabled,
     invalid,
     id = 'phone',
@@ -187,6 +191,7 @@ export function PhoneField({
 }: {
     value: string;
     onChange: (next: string) => void;
+    onBlur?: (value: string) => void;
     disabled?: boolean;
     invalid?: boolean;
     id?: string;
@@ -195,14 +200,16 @@ export function PhoneField({
     const dark = tone === 'dark';
     return (
         <div
-            className={`flex items-center overflow-hidden rounded-xl border-2 focus-within:ring-2
-                ${dark ? 'bg-white/10 focus-within:ring-green-300' : 'bg-white focus-within:ring-green-500'}
-                ${invalid ? 'border-red-400' : dark ? 'border-white/25' : 'border-gray-300'}`}
+            className={dark
+                ? `flex items-center overflow-hidden rounded-lg border bg-white/[0.06] focus-within:border-farm-leaf/60 focus-within:ring-2 focus-within:ring-farm-leaf/30
+                    ${invalid ? 'border-red-400/80' : 'border-white/15'}`
+                : `flex items-center overflow-hidden rounded-xl border-2 bg-white focus-within:ring-2 focus-within:ring-green-500
+                    ${invalid ? 'border-red-400' : 'border-gray-300'}`}
         >
             <span
-                className={`flex h-12 select-none items-center border-r px-3 text-base font-semibold ${
-                    dark ? 'border-white/20 bg-white/10 text-green-50' : 'border-gray-300 bg-gray-100 text-gray-700'
-                }`}
+                className={dark
+                    ? 'flex h-11 select-none items-center border-r border-white/10 px-3 text-base font-medium text-white/70'
+                    : 'flex h-12 select-none items-center border-r border-gray-300 bg-gray-100 px-3 text-base font-semibold text-gray-700'}
             >
                 +91
             </span>
@@ -217,8 +224,9 @@ export function PhoneField({
                 disabled={disabled}
                 aria-invalid={!!invalid}
                 onChange={e => onChange(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                className={`h-12 min-w-0 flex-1 bg-transparent px-3 text-base outline-none disabled:opacity-60 ${
-                    dark ? 'text-white placeholder:text-green-100/50' : 'text-gray-900'
+                onBlur={onBlur ? e => onBlur(e.target.value) : undefined}
+                className={`min-w-0 flex-1 bg-transparent px-3 text-base outline-none disabled:opacity-60 ${
+                    dark ? 'h-11 text-white placeholder:text-white/35' : 'h-12 text-gray-900'
                 }`}
             />
         </div>

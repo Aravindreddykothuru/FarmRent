@@ -118,6 +118,8 @@ function buildBackendApplication() {
     require('./workers/invoiceWorker');
     require('./workers/cronWorker');
     require('./workers/imageWorker');
+    // Twice-daily activity of the application's own, so a quiet week does not get the database paused.
+    require('./lib/keepAlive').startKeepAlive(supabase);
 
     app.use('/api/v1/admin', auth(true), requireRole('admin'), require('./services/admin-service/routes'));
     const { queuesRouter } = require('./lib/queueManager');
@@ -127,6 +129,8 @@ function buildBackendApplication() {
     app.use('/api/v1/stats', require('./routes/stats'));
     app.use('/api/v1/weather', require('./services/weather-service/routes'));
     app.use('/api/v1/analytics', require('./services/analytics-service/routes'));
+    // Farm Assistant: voice and text questions in any Indian language, answered with FarmRent's own data.
+    app.use('/api/v1/assistant', auth(false), require('./routes/assistant'));
 
     // ── Phase 2–3 routes ──────────────────────────────────────────────────────
     app.use('/api/v1/messages', auth(true), require('./routes/messages'));

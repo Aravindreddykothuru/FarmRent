@@ -1,8 +1,12 @@
 # Render Blueprint for FarmRent.
 #
 # One web service runs the whole application — pages, API and live tracking — from the Dockerfile, alongside a
-# Key Value (Redis) instance for sessions, rate limits and the email queue. The database is a Supabase project
-# (Postgres with PostGIS and the REST layer the API talks to), created outside Render.
+# Key Value (Redis) instance for rate limits, short-lived codes, caches and the email queue. The database is a
+# Supabase project (Postgres with PostGIS and the REST layer the API talks to), created outside Render.
+#
+# Nothing a person depends on lives only in Redis: sign-ins, reset and verification links are kept in Postgres
+# (auth_tokens, migration 0008), and every Redis use has a fallback. If the Key Value store is suspended or
+# loses its data, the site keeps working and nobody is signed out; recreate it and update REDIS_URL at leisure.
 #
 # Nothing secret lives in this file. Every value marked `sync: false` is asked for when the Blueprint is created
 # in the Render dashboard, and stays there.

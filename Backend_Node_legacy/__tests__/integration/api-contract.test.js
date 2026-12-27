@@ -928,6 +928,19 @@ describe('API contract — every mounted route', () => {
         await check('GET /api/v1/weather', anon().get('/api/v1/weather?lat=100&lng=80'), 400);
     });
 
+    test('Farm Assistant', async () => {
+        const status = await check('GET /api/v1/assistant/status', anon().get('/api/v1/assistant/status'), 200);
+        expect(typeof status.enabled).toBe('boolean');
+        if (status.enabled) {
+            // A machine with an AI key: only a malformed request is sent, so the suite never calls the model.
+            await check('POST /api/v1/assistant/chat', anon().post('/api/v1/assistant/chat').send({}), 400);
+        } else {
+            // The local stack has no AI key: the assistant reports itself off and the chat refuses cleanly.
+            const ask = anon().post('/api/v1/assistant/chat').send({ input: 'tractor kavali' });
+            await check('POST /api/v1/assistant/chat', ask, 503, 'ASSISTANT_OFF');
+        }
+    });
+
     test('every mounted route has a contract check', () => {
         const missing = [...mountedRoutes()].filter((route) => !covered.has(route));
         expect(missing).toEqual([]);

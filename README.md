@@ -367,6 +367,20 @@ idle long enough to be paused.
 While the database is away the API answers `503 DB_UNAVAILABLE` with a `Retry-After`, and people see
 "FarmRent is temporarily unavailable" rather than a server error.
 
+**The database was replaced on 12 November 2026.** The paused project could not be restored: it belongs to
+a Supabase login nobody could sign in to that day. The site now runs on a new project in Singapore (the
+same region as the web service), created empty with all migrations applied, a public `farmrent-assets`
+bucket and its own storage keys. Accounts, listings, bookings and photos from before that date are still in
+the old project, which exists and is only paused. To bring them back, sign in to Supabase with the login
+that owns it, restore it, and either copy its data across or point the service back at it: the nine settings
+the service had before the switch are kept in `.env.render-backup-2026-11-12` beside this file (gitignored,
+so only on the machine the switch was made from). A paused project can be restored from the dashboard for
+90 days; after that Supabase offers only a backup download.
+
+A new database has no administrator. Register on the site, then add a row to the `user_roles` table with
+that account's `user_id` and `role_id` 4, the `admin` role (Supabase dashboard → Table Editor); nothing in
+the application can grant it.
+
 ---
 
 ### Database Migrations on Render / Supabase
@@ -380,6 +394,7 @@ DATABASE_URL="postgresql://postgres.<project-ref>:[PASSWORD]@aws-0-[region].pool
 
 - The migration runner is strictly **idempotent**, acquires a PostgreSQL advisory lock, records SHA-256 checksums in `schema_migrations`, and skips already-applied migrations.
 - The Render build process does not run migrations automatically, ensuring production schema changes are reviewed and applied with backups.
+- Supabase's Security and Performance Advisors should show no errors or warnings. Migration `0007` cleared the last ones: PostGIS, btree_gist and pgcrypto live in the `extensions` schema (never `public`), every function pins its `search_path`, every table carries a restrictive `api_only` policy that shuts out `anon` and `authenticated`, and every foreign key has an index. `__tests__/integration/database-access.test.js` checks the same rules, so a new migration that breaks one fails CI. Expect "Unused Index" notes while traffic is low: they mean an index hasn't been needed yet, not that it should be dropped.
 
 ---
 

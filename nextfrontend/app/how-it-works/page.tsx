@@ -1,192 +1,140 @@
 'use client';
 
 import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { useLanguage } from '@/context/LanguageContext';
-import {
-    Search, Calendar, Truck, CheckCircle,
-    Users, Shield, DollarSign, MessageSquare,
-    FileText, Wrench,
-} from 'lucide-react';
+import PhotoBackdrop, { ON_PHOTO_CARD } from '@/components/PhotoBackdrop';
+import { BACKDROPS } from '@/lib/photos';
+import { Accent, SectionHeading } from '@/components/SectionHeading';
+import { Shield, FileText, MessageSquare, Wrench, ArrowRight } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-type Step = { icon: React.ElementType; title: string; desc: string };
-type SafeTip = Step & { color: string };
+type Step = { title: string; desc: string };
 
 function StepGrid({ steps }: { steps: Step[] }) {
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <ol className="mx-auto mt-12 grid max-w-6xl gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
             {steps.map((step, i) => (
-                <div key={step.title} className="relative group">
-                    {i < steps.length - 1 && (
-                        <div className="hidden lg:block absolute top-7 left-[calc(100%+4px)] w-[calc(100%-8px)] h-px bg-gradient-to-r from-green-200 to-green-100 z-0" />
-                    )}
-                    <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:shadow-md hover:border-green-200 hover:-translate-y-0.5 transition-all duration-200 relative z-10 h-full flex flex-col">
-                        <div className="absolute -top-3 left-5">
-                            <span className="bg-green-700 text-white text-[10px] font-black w-6 h-6 rounded-full flex items-center justify-center shadow">
-                                {i + 1}
-                            </span>
-                        </div>
-                        <div className="w-11 h-11 rounded-xl bg-green-50 flex items-center justify-center mb-4 mt-2 group-hover:bg-green-100 transition-colors">
-                            <step.icon className="h-5 w-5 text-green-700" />
-                        </div>
-                        <p className="font-bold text-gray-900 text-sm mb-1.5">{step.title}</p>
-                        <p className="text-xs text-gray-500 leading-relaxed flex-1">{step.desc}</p>
-                    </div>
-                </div>
+                <li key={step.title} className={cn('flex flex-col rounded-xl p-6', ON_PHOTO_CARD)}>
+                    <span className="font-display text-4xl font-bold text-farm-leaf/60" aria-hidden="true">
+                        {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <h3 className="mt-2 font-display text-lg font-semibold text-white">{step.title}</h3>
+                    <p className="mt-2 flex-1 text-sm leading-relaxed text-white/75">{step.desc}</p>
+                </li>
             ))}
-        </div>
+        </ol>
     );
 }
 
 export default function HowItWorksPage() {
     const { t } = useLanguage();
 
-    const FOR_RENTERS: Step[] = [
-        { icon: Users,         title: t('howItWorks.r1Title'), desc: t('howItWorks.r1Desc') },
-        { icon: Search,        title: t('howItWorks.r2Title'), desc: t('howItWorks.r2Desc') },
-        { icon: FileText,      title: t('howItWorks.r3Title'), desc: t('howItWorks.r3Desc') },
-        { icon: Calendar,      title: t('howItWorks.r4Title'), desc: t('howItWorks.r4Desc') },
-        { icon: DollarSign,    title: t('howItWorks.r5Title'), desc: t('howItWorks.r5Desc') },
-        { icon: Truck,         title: t('howItWorks.r6Title'), desc: t('howItWorks.r6Desc') },
-        { icon: Wrench,        title: t('howItWorks.r7Title'), desc: t('howItWorks.r7Desc') },
-        { icon: CheckCircle,   title: t('howItWorks.r8Title'), desc: t('howItWorks.r8Desc') },
-    ];
+    const FOR_RENTERS: Step[] = [1, 2, 3, 4, 5, 6, 7, 8].map(n => ({
+        title: t(`howItWorks.r${n}Title`), desc: t(`howItWorks.r${n}Desc`),
+    }));
+    const FOR_OWNERS: Step[] = [1, 2, 3, 4, 5, 6, 7, 8].map(n => ({
+        title: t(`howItWorks.o${n}Title`), desc: t(`howItWorks.o${n}Desc`),
+    }));
 
-    const FOR_OWNERS: Step[] = [
-        { icon: Users,          title: t('howItWorks.o1Title'), desc: t('howItWorks.o1Desc') },
-        { icon: FileText,       title: t('howItWorks.o2Title'), desc: t('howItWorks.o2Desc') },
-        { icon: MessageSquare,  title: t('howItWorks.o3Title'), desc: t('howItWorks.o3Desc') },
-        { icon: CheckCircle,    title: t('howItWorks.o4Title'), desc: t('howItWorks.o4Desc') },
-        { icon: Wrench,         title: t('howItWorks.o5Title'), desc: t('howItWorks.o5Desc') },
-        { icon: Truck,          title: t('howItWorks.o6Title'), desc: t('howItWorks.o6Desc') },
-        { icon: DollarSign,     title: t('howItWorks.o7Title'), desc: t('howItWorks.o7Desc') },
-        { icon: CheckCircle,    title: t('howItWorks.o8Title'), desc: t('howItWorks.o8Desc') },
-    ];
-
-    const SAFETY_TIPS: SafeTip[] = [
-        { icon: Shield,        title: t('howItWorks.s1Title'), desc: t('howItWorks.s1Desc'), color: 'bg-blue-50 text-blue-600' },
-        { icon: FileText,      title: t('howItWorks.s2Title'), desc: t('howItWorks.s2Desc'), color: 'bg-purple-50 text-purple-600' },
-        { icon: MessageSquare, title: t('howItWorks.s3Title'), desc: t('howItWorks.s3Desc'), color: 'bg-amber-50 text-amber-600' },
-        { icon: Wrench,        title: t('howItWorks.s4Title'), desc: t('howItWorks.s4Desc'), color: 'bg-green-50 text-green-600' },
-    ];
-
-    const STATS = [
-        { v: '2 min', l: t('howItWorks.statsBookingTime') },
-        { v: '500+',  l: t('howItWorks.statsVerified') },
-        { v: '15',    l: t('howItWorks.statesCovered') },
-        { v: '4.8★',  l: t('howItWorks.statsRating') },
+    const SAFETY_TIPS = [
+        { icon: Shield,        title: t('howItWorks.s1Title'), desc: t('howItWorks.s1Desc') },
+        { icon: FileText,      title: t('howItWorks.s2Title'), desc: t('howItWorks.s2Desc') },
+        { icon: MessageSquare, title: t('howItWorks.s3Title'), desc: t('howItWorks.s3Desc') },
+        { icon: Wrench,        title: t('howItWorks.s4Title'), desc: t('howItWorks.s4Desc') },
     ];
 
     return (
-        <div className="bg-surface">
+        <div className="on-dark relative isolate bg-farm-night [--seam:7rem] lg:[--seam:12rem]">
+            {/* The page root is the one layer every section photo shares (`isolate` here, not on the sections),
+                so each photo can dissolve a long way into the section above (`--seam`) and still sit under
+                that section's cards and text. */}
 
             {/* ── Hero ── */}
-            <section className="relative bg-gradient-to-br from-green-950 via-green-900 to-green-800 py-16 lg:py-24 overflow-hidden">
-                <div className="absolute inset-0 opacity-[0.07] hero-pattern" />
-                <div className="absolute top-0 right-0 w-80 h-80 bg-yellow-400/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />
-                <div className="container mx-auto px-4 lg:px-8 text-center relative z-10">
-                    <Badge className="bg-yellow-400/20 text-yellow-300 border-0 mb-4 text-xs font-bold">{t('howItWorks.badge')}</Badge>
-                    <h1 className="text-4xl md:text-5xl font-black text-white mb-4">{t('home.howItWorks')}</h1>
-                    <p className="text-green-200 text-lg max-w-2xl mx-auto">
-                        {t('home.howItWorksSubtitle')}
-                    </p>
-                    <div className="flex flex-wrap justify-center gap-3 mt-7">
-                        <a href="#renters" className="bg-white text-green-800 font-bold px-5 py-2.5 rounded-xl text-sm hover:bg-green-50 transition-colors">
-                            {t('home.forFarmers')} →
+            <section className="relative overflow-hidden pt-16 text-white">
+                <PhotoBackdrop src={BACKDROPS.how} position="50% 30%" phonePosition="24% 40%" scrim="center" eager />
+                <div className="container mx-auto flex flex-col items-center px-4 py-20 text-center lg:px-8 lg:py-28">
+                    <span className="inline-flex items-center rounded-full border border-farm-leaf/50 bg-farm-night/65 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-farm-leaf">
+                        {t('howItWorks.badge')}
+                    </span>
+                    <h1 className="mt-6 [text-shadow:0_1px_16px_rgb(1_10_4_/_0.55)] font-display text-4xl font-bold tracking-tight sm:text-6xl">
+                        <Accent text={t('home.howTitle')} className="text-farm-leaf" />
+                    </h1>
+                    <p className="mt-5 max-w-2xl text-base text-white/90 [text-shadow:0_1px_16px_rgb(1_10_4_/_0.55)] sm:text-lg">{t('home.howItWorksSubtitle')}</p>
+                    <div className="mt-9 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+                        <a href="#renters" className="inline-flex items-center justify-center rounded-lg bg-farm-leaf px-7 py-3.5 text-base font-bold text-farm-night transition-colors hover:bg-farm-sprout">
+                            {t('home.forFarmers')}
                         </a>
-                        <a href="#owners" className="bg-white/10 text-white font-bold px-5 py-2.5 rounded-xl text-sm hover:bg-white/20 transition-colors border border-white/20">
-                            {t('home.forOwners')} →
+                        <a href="#owners" className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/10 px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-white/15">
+                            {t('home.forOwners')}
                         </a>
                     </div>
                 </div>
             </section>
 
-            {/* ── Stats strip ── */}
-            <div className="bg-white border-b border-gray-100">
+            {/* ── For renters ── */}
+            {/* Each section has its own photo, pinned while the section scrolls past; the edges fade into
+                the next section so the photos meet without a hard line. */}
+            <section id="renters" className="relative scroll-mt-16 overflow-x-clip py-20 lg:py-28">
+                <PhotoBackdrop src={BACKDROPS.renters} position="50% 55%" phonePosition="48% 50%" scrim="even" pinned seam />
                 <div className="container mx-auto px-4 lg:px-8">
-                    <div className="grid grid-cols-2 md:grid-cols-4 divide-x divide-gray-100">
-                        {STATS.map(s => (
-                            <div key={s.l} className="py-5 px-4 text-center">
-                                <p className="text-2xl font-black text-green-700">{s.v}</p>
-                                <p className="text-xs text-gray-500 mt-0.5">{s.l}</p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-
-            {/* ── For Renters ── */}
-            <section id="renters" className="py-14 lg:py-20">
-                <div className="container mx-auto px-4 lg:px-8">
-                    <div className="flex items-center gap-4 mb-10">
-                        <div className="w-12 h-12 rounded-2xl bg-green-100 flex items-center justify-center text-2xl">👨‍🌾</div>
-                        <div>
-                            <Badge className="bg-green-100 text-green-700 border-0 mb-1 text-[10px]">{t('howItWorks.forRentersBadge')}</Badge>
-                            <h2 className="text-2xl font-black text-gray-900">{t('howItWorks.rentingEquipment')}</h2>
-                            <p className="text-gray-500 text-sm">{t('howItWorks.renterStepsDesc')}</p>
-                        </div>
-                    </div>
+                    <SectionHeading
+                        onPhoto
+                        eyebrow={t('howItWorks.forRentersBadge')}
+                        title={t('howItWorks.rentingEquipment')}
+                        subtitle={t('howItWorks.renterStepsDesc')}
+                    />
                     <StepGrid steps={FOR_RENTERS} />
                 </div>
             </section>
 
-            {/* ── For Owners ── */}
-            <section id="owners" className="py-14 lg:py-20 bg-white">
+            {/* ── For owners ── */}
+            <section id="owners" className="relative scroll-mt-16 overflow-x-clip py-20 lg:py-28">
+                <PhotoBackdrop src={BACKDROPS.owners} position="50% 50%" phonePosition="70% 50%" scrim="even" pinned seam />
                 <div className="container mx-auto px-4 lg:px-8">
-                    <div className="flex items-center gap-4 mb-10">
-                        <div className="w-12 h-12 rounded-2xl bg-amber-100 flex items-center justify-center text-2xl">🚜</div>
-                        <div>
-                            <Badge className="bg-amber-100 text-amber-700 border-0 mb-1 text-[10px]">{t('howItWorks.forOwnersBadge')}</Badge>
-                            <h2 className="text-2xl font-black text-gray-900">{t('howItWorks.listingEquipment')}</h2>
-                            <p className="text-gray-500 text-sm">{t('howItWorks.ownerStepsDesc')}</p>
-                        </div>
-                    </div>
+                    <SectionHeading
+                        onPhoto
+                        eyebrow={t('howItWorks.forOwnersBadge')}
+                        title={t('howItWorks.listingEquipment')}
+                        subtitle={t('howItWorks.ownerStepsDesc')}
+                    />
                     <StepGrid steps={FOR_OWNERS} />
                 </div>
             </section>
 
-            {/* ── Safety & Best Practices ── */}
-            <section className="py-14 lg:py-20">
+            {/* ── Safety ── */}
+            <section className="relative overflow-x-clip py-20 lg:py-28">
+                <PhotoBackdrop src={BACKDROPS.safety} position="50% 40%" phonePosition="40% 40%" scrim="even" pinned seam />
                 <div className="container mx-auto px-4 lg:px-8">
-                    <div className="text-center mb-10">
-                        <Badge className="bg-blue-100 text-blue-700 border-0 mb-3 text-[10px]">{t('howItWorks.safetyBadge')}</Badge>
-                        <h2 className="text-2xl font-black text-gray-900">{t('howItWorks.safetyTitle')}</h2>
-                        <p className="text-gray-500 text-sm mt-1">{t('howItWorks.safetyDesc')}</p>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <SectionHeading
+                        onPhoto
+                        eyebrow={t('howItWorks.safetyBadge')}
+                        title={t('howItWorks.safetyTitle')}
+                        subtitle={t('howItWorks.safetyDesc')}
+                    />
+                    <div className="mx-auto mt-12 grid max-w-6xl gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
                         {SAFETY_TIPS.map(tip => (
-                            <div key={tip.title} className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all">
-                                <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${tip.color}`}>
-                                    <tip.icon className="h-5 w-5" />
-                                </div>
-                                <h3 className="font-bold text-gray-900 mb-2">{tip.title}</h3>
-                                <p className="text-sm text-gray-500 leading-relaxed">{tip.desc}</p>
+                            <div key={tip.title} className={cn('rounded-xl p-6', ON_PHOTO_CARD)}>
+                                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-farm-leaf/15 text-farm-leaf">
+                                    <tip.icon className="h-5 w-5" aria-hidden="true" />
+                                </span>
+                                <h3 className="mt-4 font-display text-lg font-semibold text-white">{tip.title}</h3>
+                                <p className="mt-2 text-sm leading-relaxed text-white/75">{tip.desc}</p>
                             </div>
                         ))}
                     </div>
-                </div>
-            </section>
 
-
-            {/* ── Bottom CTA ── */}
-            <section className="py-16 lg:py-20 bg-gradient-to-br from-green-900 to-green-800">
-                <div className="container mx-auto px-4 lg:px-8 text-center">
-                    <h2 className="text-3xl font-black text-white mb-3">{t('footer.cta')}</h2>
-                    <p className="text-green-200 mb-8 max-w-xl mx-auto text-base">
-                        {t('footer.ctaSub')}
-                    </p>
-                    <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                        <Link href="/browse">
-                            <Button size="lg" className="bg-white text-green-800 hover:bg-green-50 font-bold rounded-xl w-full sm:w-auto px-8">
-                                {t('home.browseEquipment')}
-                            </Button>
-                        </Link>
-                        <Link href="/register">
-                            <Button size="lg" className="bg-yellow-400 text-yellow-950 hover:bg-yellow-300 font-bold rounded-xl w-full sm:w-auto px-8">
+                    {/* ── Call to action, on the same photo ── */}
+                    <div className={cn('mx-auto mt-16 max-w-6xl rounded-xl px-6 py-12 text-center text-white sm:px-12 sm:py-16 lg:mt-20', ON_PHOTO_CARD)}>
+                        <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{t('footer.cta')}</h2>
+                        <p className="mx-auto mt-3 max-w-xl text-white/80">{t('home.heroSubtitle')}</p>
+                        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                            <Link href="/browse" className="inline-flex items-center justify-center gap-2 rounded-lg bg-farm-leaf px-7 py-3.5 text-base font-bold text-farm-night transition-colors hover:bg-farm-sprout">
+                                {t('home.browseEquipment')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                            </Link>
+                            <Link href="/register" className="inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/10 px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-white/15">
                                 {t('footer.getStarted')}
-                            </Button>
-                        </Link>
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </section>
