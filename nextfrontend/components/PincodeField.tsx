@@ -92,7 +92,7 @@ export default function PincodeField({ value: valueProp, onChange, onResolved, l
 
     return (
         <div className={className}>
-            <Label htmlFor="pincode-input" className={`mb-1.5 block text-base font-semibold ${dark ? 'text-green-50' : 'text-gray-800'}`}>
+            <Label htmlFor="pincode-input" className={dark ? 'mb-1.5 block text-sm font-medium text-white/85' : 'mb-1.5 block text-base font-semibold text-gray-800'}>
                 {label} {required && <span className="text-red-500">*</span>}
             </Label>
             <div className="relative">
@@ -104,18 +104,20 @@ export default function PincodeField({ value: valueProp, onChange, onResolved, l
                     placeholder="6-digit PIN code"
                     value={value}
                     onChange={e => handleChange(e.target.value)}
-                    className={`h-12 rounded-xl pr-10 text-base ${dark ? 'border-white/20 bg-white/10 text-white placeholder:text-green-100/50 focus-visible:ring-green-300' : 'border-gray-300'} ${error ? 'border-red-400' : ''}`}
+                    className={`pr-10 text-base ${dark
+                        ? 'h-11 rounded-lg border-white/15 bg-white/[0.06] px-3.5 text-white placeholder:text-white/35 focus-visible:border-farm-leaf/60 focus-visible:ring-2 focus-visible:ring-farm-leaf/30 focus-visible:ring-offset-0'
+                        : 'h-12 rounded-xl border-gray-300'} ${error ? 'border-red-400' : ''}`}
                 />
                 <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                    {status === 'loading' && <Loader2 className="h-5 w-5 animate-spin text-gray-500" />}
-                    {status === 'found'   && <CheckCircle2 className="h-5 w-5 text-green-600" />}
-                    {status === 'invalid' && <XCircle className="h-5 w-5 text-red-600" />}
+                    {status === 'loading' && <Loader2 className={`h-5 w-5 animate-spin ${dark ? 'text-white/60' : 'text-gray-500'}`} />}
+                    {status === 'found'   && <CheckCircle2 className={`h-5 w-5 ${dark ? 'text-farm-leaf' : 'text-green-600'}`} />}
+                    {status === 'invalid' && <XCircle className={`h-5 w-5 ${dark ? 'text-red-300' : 'text-red-600'}`} />}
                 </div>
             </div>
 
             {/* Feedback message */}
             {status === 'found' && result && (
-                <p className={`mt-1.5 flex items-center gap-1.5 text-sm font-medium ${dark ? 'text-green-200' : 'text-green-800'}`}>
+                <p className={`mt-1.5 flex items-center gap-1.5 text-sm font-medium ${dark ? 'text-farm-leaf' : 'text-green-800'}`}>
                     <CheckCircle2 className="h-3 w-3" />
                     Location found: {result.town}, {result.state}
                 </p>

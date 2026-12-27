@@ -41,9 +41,23 @@ module.exports = {
         outline: 'var(--outline)',
         'outline-variant': 'var(--outline-variant)',
         'inverse-surface': 'var(--inverse-surface)',
+        // Fixed hex values (not CSS variables) so opacity modifiers like bg-farm-green/10 work.
+        farm: {
+          night: '#010a04',
+          deep: '#06180b',
+          card: '#0c2412',
+          green: '#0d631b',
+          mid: '#2e7d32',
+          leaf: '#88d982',
+          sprout: '#a3f69c',
+          mint: '#cbffc2',
+          wash: '#f1f5eb',
+          line: '#dfe5d8',
+        },
       },
       fontFamily: {
-        sans: ['Inter', 'sans-serif'],
+        sans: ['var(--font-inter)', 'Inter', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display)', 'var(--font-inter)', 'system-ui', 'sans-serif'],
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',

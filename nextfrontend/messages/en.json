@@ -171,7 +171,34 @@
     "step3Desc": "Track equipment delivery to your farm in real-time. Know exactly when it arrives.",
     "step4Title": "Rate & Review",
     "step4Desc": "After your rental, leave a review to help other farmers make better decisions.",
-    "perDay": "/day"
+    "perDay": "/day",
+    "catTitle": "Popular *equipment* categories",
+    "cat": {
+      "tractor": "Ploughing, tilling and haulage",
+      "harvester": "Cutting and threshing grain",
+      "rotavator": "Preparing the seedbed",
+      "sprayer": "Spraying crops",
+      "seedDrill": "Sowing in even rows",
+      "thresher": "Separating grain from straw",
+      "waterPump": "Watering your fields",
+      "tiller": "Small plots and orchards"
+    },
+    "topRatedTitle": "Top-rated *equipment*",
+    "howTitle": "How *FarmRent* works",
+    "safeBadge": "Safe rentals",
+    "safeTitle": "Rent with *peace of mind*",
+    "safeSub": "Pay online, follow the delivery and get your money back if a booking falls through",
+    "safe1Title": "Pay securely",
+    "safe1Desc": "Pay online through Razorpay when you book.",
+    "safe2Title": "Track the delivery",
+    "safe2Desc": "Follow the machine on the map as it travels to your farm.",
+    "safe3Title": "Refunded if cancelled",
+    "safe3Desc": "If the owner rejects or cancels your booking, your payment is refunded automatically.",
+    "stepLabel": "Step {n}",
+    "machineTypes": "Machine types",
+    "languages": "Languages",
+    "live": "Live",
+    "gpsTracking": "GPS tracking"
   },
   "equipment": {
     "tractor": "Tractor",
@@ -243,7 +270,11 @@
     "lessThan1kmAway": "< 1 km away",
     "seedDrill": "Seed Drills",
     "waterPump": "Water Pumps",
-    "reaper": "Reapers"
+    "reaper": "Reapers",
+    "transport": "Transport",
+    "powerEquipment": "Power equipment",
+    "livestock": "Livestock",
+    "storage": "Storage"
   },
   "booking": {
     "selectDates": "Select Dates",
@@ -385,7 +416,9 @@
     "copyright": "© {year} FarmRent Technologies Pvt. Ltd. All rights reserved.",
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
-    "refundPolicy": "Refund Policy"
+    "refundPolicy": "Refund Policy",
+    "about": "Rent tractors, harvesters and more from verified owners near your village.",
+    "photoCredits": "Photo credits"
   },
   "browse": {
     "title": "Browse Equipment",
@@ -886,5 +919,103 @@
     "stepVerify": "Your email",
     "stepDetails": "Your details",
     "stepDone": "Done"
+  },
+  "assistant": {
+    "fab": "Ask FarmRent",
+    "open": "Open the Farm Assistant",
+    "title": "Farm Assistant",
+    "close": "Close",
+    "newChat": "New conversation",
+    "voiceOn": "Replies are read aloud",
+    "voiceOff": "Replies are not read aloud",
+    "speechLanguage": "Language you speak",
+    "keyboard": "Type instead",
+    "useVoice": "Speak instead",
+    "greeting": "Ask in your own language, by voice or by typing. Find machines near you, check the rent, book or cancel a rental, and see the weather.",
+    "try": "Try",
+    "suggestions": {
+      "find": "Find a tractor near me",
+      "bookings": "Show my bookings",
+      "weather": "Will it rain this week?",
+      "price": "How much is a rotavator for 2 days?"
+    },
+    "placeholder": "Type your question",
+    "send": "Send",
+    "speak": "Tap the mic and speak",
+    "stop": "Stop listening",
+    "stopSpeaking": "Stop reading aloud",
+    "listening": "Listening…",
+    "thinking": "Thinking…",
+    "replay": "Read this again",
+    "perDay": "/day",
+    "days": "{count} days",
+    "total": "Total",
+    "deposit": "Refundable deposit",
+    "available": "Available on these dates",
+    "unavailable": "Already booked on these dates",
+    "book": "Book",
+    "renter": "Renter",
+    "humidity": "Humidity",
+    "wind": "Wind",
+    "confirmPrompt": "Check the details and tap Confirm.",
+    "confirm": {
+      "book": "Confirm this booking",
+      "cancel": "Cancel this booking?",
+      "accept": "Accept this request?",
+      "decline": "Decline this request?",
+      "yes": "Confirm",
+      "no": "Not now",
+      "done": "Done",
+      "failed": "Didn't go through",
+      "dismissed": "Not done",
+      "closed": "Closed"
+    },
+    "payment": {
+      "cod": "Pay the owner at handover",
+      "razorpay": "Pay online"
+    },
+    "delivery": {
+      "pickup": "You collect it",
+      "delivery": "Delivered to your field"
+    },
+    "status": {
+      "pending": "Waiting for owner",
+      "confirmed": "Confirmed",
+      "in_progress": "In use",
+      "return_pending": "Being returned",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "rejected": "Declined"
+    },
+    "sky": {
+      "clear": "Clear sky",
+      "partly": "Partly cloudy",
+      "cloudy": "Cloudy",
+      "fog": "Fog",
+      "drizzle": "Drizzle",
+      "rain": "Rain",
+      "snow": "Snow",
+      "storm": "Thunderstorm"
+    },
+    "errors": {
+      "noVoice": "Voice input doesn't work in this browser. Type your question instead.",
+      "micBlocked": "The microphone is blocked. Allow it in your browser settings, or type instead.",
+      "noSpeech": "I didn't hear anything. Tap the mic and try again.",
+      "network": "Voice input needs an internet connection. Check it and try again.",
+      "langUnsupported": "This browser can't listen in that language. Type your question instead.",
+      "busy": "The assistant is busy right now. Try again in a minute.",
+      "limit": "You've asked a lot in a short time. Wait a few minutes and try again.",
+      "failed": "Something went wrong. Try again.",
+      "refused": "I can't help with that. Ask about machines, bookings or the weather.",
+      "stale": "That card is out of date. Ask again.",
+      "offline": "You're offline. Connect to the internet and try again."
+    },
+    "hero": {
+      "searchByVoice": "Search by voice",
+      "askByVoice": "Ask by voice",
+      "ask": "Ask the Farm Assistant",
+      "sayMachine": "Say a machine name, like tractor or rotavator",
+      "noMatch": "Couldn't catch a machine name. Tap the mic and try again."
+    }
   }
 }

@@ -11,15 +11,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import {
-    Tractor, Loader2, Eye, EyeOff, CheckCircle2, IndianRupee, MailCheck, Mail, AlertCircle, Smartphone,
+    Tractor, Loader2, Eye, EyeOff, CheckCircle2, IndianRupee, MailCheck, Mail, AlertCircle, Smartphone, Sprout,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { nodeApi } from '@/lib/api';
 import PincodeField, { PincodeResult } from '@/components/PincodeField';
-import { LanguageQuickBar, NeedHelpButton } from '@/components/AuthAssist';
+import { AUTH, LanguageQuickBar, NeedHelpButton } from '@/components/AuthAssist';
 import { OtpInput, PhoneField, usePhoneOtp, isIndianMobile, OTP_LENGTH } from '@/components/PhoneOtp';
+import PhotoBackdrop from '@/components/PhotoBackdrop';
+import { BACKDROPS } from '@/lib/photos';
+import { cn } from '@/lib/utils';
 
 type EmailStep = 'idle' | 'sending' | 'awaiting_otp' | 'verifying' | 'verified';
 
@@ -37,10 +40,10 @@ function measureStrength(pw: string): Strength {
 }
 
 const STRENGTH_COLORS: Record<Strength, string> = {
-    0: 'bg-gray-200', 1: 'bg-red-400', 2: 'bg-amber-400', 3: 'bg-blue-500', 4: 'bg-green-600',
+    0: 'bg-white/15', 1: 'bg-red-400', 2: 'bg-amber-400', 3: 'bg-sky-400', 4: 'bg-farm-leaf',
 };
 const STRENGTH_TEXT: Record<Strength, string> = {
-    0: 'text-gray-400', 1: 'text-red-500', 2: 'text-amber-600', 3: 'text-blue-600', 4: 'text-green-700',
+    0: 'text-white/50', 1: 'text-red-300', 2: 'text-amber-300', 3: 'text-sky-300', 4: 'text-farm-leaf',
 };
 
 function PasswordStrengthBar({ password }: { password: string }) {
@@ -52,11 +55,11 @@ function PasswordStrengthBar({ password }: { password: string }) {
     };
     if (!password) return null;
     return (
-        <div className="mt-1.5">
-            <div className="flex gap-1 mb-1">
+        <div className="mt-2">
+            <div className="mb-1 flex gap-1">
                 {[1, 2, 3, 4].map(i => (
-                    <div key={i} className={`flex-1 h-1.5 rounded-full transition-all duration-300 ${
-                        i <= strength ? STRENGTH_COLORS[strength] : 'bg-white/20'
+                    <div key={i} className={`h-1 flex-1 rounded-full transition-colors ${
+                        i <= strength ? STRENGTH_COLORS[strength] : 'bg-white/15'
                     }`} />
                 ))}
             </div>
@@ -64,7 +67,7 @@ function PasswordStrengthBar({ password }: { password: string }) {
                 <p className={`text-xs font-semibold ${STRENGTH_TEXT[strength]}`}>
                     {STRENGTH_LABELS[strength]}
                     {strength < 4 && (
-                        <span className="text-gray-400 font-normal ml-1">
+                        <span className="ml-1 font-normal text-white/50">
                             — {strength < 2 ? t('register.addUppercaseNumberSymbol') : strength === 2 ? t('register.addNumberSymbol') : t('register.addSpecialChar')}
                         </span>
                     )}
@@ -85,18 +88,13 @@ function StepProgress({ current }: { current: 1 | 2 | 3 }) {
     const labels = [t('register.stepVerify'), t('register.stepDetails'), t('register.stepDone')];
 
     return (
-        <div className="mb-6">
-            <p className="mb-2 text-base font-bold text-green-50">
-                {t('register.stepOf', { current, total: 3 })} — {labels[current - 1]}
+        <div className="mb-5">
+            <p className="mb-2 text-sm text-white/70">
+                {t('register.stepOf', { current, total: 3 })} · <span className="font-medium text-white">{labels[current - 1]}</span>
             </p>
-            <div className="flex gap-2" aria-hidden="true">
+            <div className="flex gap-1.5" aria-hidden="true">
                 {[1, 2, 3].map(i => (
-                    <div
-                        key={i}
-                        className={`h-2.5 flex-1 rounded-full transition-colors duration-300 ${
-                            i <= current ? 'bg-green-400' : 'bg-white/20'
-                        }`}
-                    />
+                    <div key={i} className={`h-1 flex-1 rounded-full transition-colors ${i <= current ? 'bg-farm-leaf' : 'bg-white/15'}`} />
                 ))}
             </div>
         </div>
@@ -134,8 +132,10 @@ function RegisterInner() {
     const { register: authRegister, loginWithToken } = useAuth();
     const { t } = useLanguage();
 
-    const OWNER_PERKS  = [t('register.ownerPerk1'), t('register.ownerPerk2'), t('register.ownerPerk3'), t('register.ownerPerk4')];
-    const FARMER_PERKS = [t('register.farmerPerk1'), t('register.farmerPerk2'), t('register.farmerPerk3'), t('register.farmerPerk4')];
+    // Only what the product does today: the "500+ machines" and "2,000+ farmers" perks aren't shown
+    // until the live listings support them.
+    const OWNER_PERKS  = [t('register.ownerPerk1'), t('register.ownerPerk3'), t('register.ownerPerk4')];
+    const FARMER_PERKS = [t('register.farmerPerk2'), t('register.farmerPerk3'), t('register.farmerPerk4')];
 
     const [showPass,        setShowPass]       = useState(false);
     const [showConf,        setShowConf]       = useState(false);
@@ -179,7 +179,8 @@ function RegisterInner() {
 
     const { register, handleSubmit, control, watch, setValue, formState: { errors, isSubmitting } } = useForm<RegisterForm>({
         resolver: zodResolver(registerSchema),
-        defaultValues: { role: defaultRole },
+        // phone starts empty (not undefined) so an untouched field reports "Enter a valid 10-digit mobile number".
+        defaultValues: { role: defaultRole, phone: '' },
     });
 
     const role      = watch('role');
@@ -284,41 +285,44 @@ function RegisterInner() {
         }
     };
 
-    const fieldCls = (name: keyof RegisterForm) =>
-        `h-12 rounded-xl border-white/20 bg-white/10 text-base text-white placeholder:text-green-100/50 focus-visible:ring-green-300 ${errors[name] ? 'border-red-400' : ''}`;
+    const fieldCls = (name: keyof RegisterForm) => cn(AUTH.input, errors[name] && AUTH.invalid);
 
     /** Small helper so every field reports its error the same way: icon + plain words. */
     const FieldError = ({ name }: { name: keyof RegisterForm }) =>
         errors[name] ? (
-            <p className="mt-1.5 flex items-center gap-1.5 text-sm text-red-300">
+            <p className={AUTH.error}>
                 <AlertCircle className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
                 {errors[name]?.message as string}
             </p>
         ) : null;
 
+    const VerifiedBadge = ({ label }: { label: string }) => (
+        <span className="inline-flex items-center gap-1 rounded-full bg-farm-leaf/15 px-2 py-0.5 text-xs font-semibold text-farm-leaf">
+            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> {label}
+        </span>
+    );
+
     /* ── Success screen ── */
     if (registeredEmail) {
         return (
-            <div className="flex min-h-screen items-center justify-center overflow-x-hidden bg-gradient-to-br from-green-950 via-green-900 to-emerald-900 px-4">
-                <div className="w-full max-w-md rounded-3xl border border-white/15 bg-green-950/40 p-6 text-center backdrop-blur-2xl backdrop-saturate-150 sm:p-8" style={{ boxShadow: '0 35px 70px rgba(0,0,0,0.45), inset 0 1.5px 2px rgba(255,255,255,0.22)' }}>
+            <div className="on-dark relative isolate flex min-h-screen items-center justify-center overflow-x-hidden bg-farm-night px-4 pb-20 pt-24 lg:pb-28 [clip-path:inset(0)]">
+                <PhotoBackdrop src={BACKDROPS.getStarted} position="45% 50%" phonePosition="18% 50%" scrim="center" fixed eager />
+                <div className={cn('w-full max-w-md text-center', AUTH.card)}>
                     <StepProgress current={3} />
-                    <MailCheck className="mx-auto mb-4 h-16 w-16 text-green-300" />
-                    <h1 className="mb-2 text-2xl font-bold text-white">✅ {t('auth.accountCreated')}</h1>
-                    <p className="mb-6 text-base text-green-100/90">
+                    <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-farm-leaf/15">
+                        <MailCheck className="h-7 w-7 text-farm-leaf" aria-hidden="true" />
+                    </span>
+                    <h1 className="font-display text-2xl font-bold text-white">{t('auth.accountCreated')}</h1>
+                    <p className="mt-2 text-sm leading-relaxed text-white/80">
                         {t('auth.registerSuccess')}{' '}
                         <strong className="break-words text-white">{registeredEmail}</strong>.
                         {' '}{t('auth.verifyPhoneFirst')}.
                     </p>
-                    <p className="mb-6 text-sm text-green-100/80">
+                    <p className="mt-3 text-sm text-white/70">
                         {t('register.didntReceive')}{' '}
-                        <Link href="/verify-email" className="font-semibold text-green-200 hover:text-white hover:underline">
-                            {t('register.requestNewLink')}
-                        </Link>.
+                        <Link href="/verify-email" className={AUTH.link}>{t('register.requestNewLink')}</Link>.
                     </p>
-                    <Button
-                        className="h-14 w-full rounded-xl bg-gradient-to-r from-green-600 via-green-500 to-emerald-500 text-lg font-bold text-white shadow-lg shadow-green-900/50 hover:brightness-110"
-                        onClick={() => router.push('/login')}
-                    >
+                    <Button className={cn(AUTH.primary, 'mt-6')} onClick={() => router.push('/login')}>
                         {t('auth.goToLogin')}
                     </Button>
                     <NeedHelpButton tone="dark" />
@@ -327,205 +331,141 @@ function RegisterInner() {
         );
     }
 
+    const sendingEmail = emailStep === 'sending' || emailStep === 'verifying';
+
     return (
-        <div className="min-h-screen flex overflow-x-hidden">
+        /*
+         * Why to join on the left (laptops only), and one compact card on the right. Every control is 44px and
+         * every field 16px, the same floor as sign in; the card is see-through, frosted only on laptops.
+         * The bottom padding leaves room for the footer's photo to dissolve up into this one.
+         */
+        <div className="on-dark relative isolate min-h-screen overflow-x-clip bg-farm-night pt-16 [clip-path:inset(0)]">
+            <PhotoBackdrop src={BACKDROPS.getStarted} position="45% 50%" phonePosition="18% 50%" scrim="left" fixed eager />
 
-            {/* ── Left panel ──────────────────────────────────────────── */}
-            <div className="hidden lg:flex lg:w-[42%] bg-gradient-to-br from-green-950 via-green-900 to-green-800 flex-col justify-between p-12 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-80 h-80 bg-yellow-400/10 rounded-full blur-3xl -translate-y-1/3 translate-x-1/3 pointer-events-none" />
-                <div className="absolute bottom-0 left-0 w-64 h-64 bg-green-400/10 rounded-full blur-2xl pointer-events-none" />
+            <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center gap-8 px-4 pb-20 pt-6 sm:pt-8 lg:flex-row lg:items-start lg:justify-between lg:gap-16 lg:px-8 lg:pb-28 lg:pt-12">
 
-                <Link href="/" className="flex items-center gap-2.5 relative z-10">
-                    <div className="bg-white/10 backdrop-blur rounded-xl p-2.5">
-                        <Tractor className="h-6 w-6 text-white" />
-                    </div>
-                    <span className="text-2xl font-black text-white">FarmRent</span>
-                </Link>
-
-                <div className="relative z-10">
-                    {role === 'owner' ? (
-                        <>
-                            <div className="w-16 h-16 rounded-2xl bg-yellow-400/20 flex items-center justify-center mb-5">
-                                <IndianRupee className="h-8 w-8 text-yellow-300" />
-                            </div>
-                            <h2 className="text-4xl font-black text-white leading-tight mb-3">
-                                {t('register.ownerHeading')}
-                            </h2>
-                            <p className="text-green-200 text-sm leading-relaxed mb-7">
-                                {t('register.ownerDesc')}
-                            </p>
-                        </>
-                    ) : (
-                        <>
-                            <div className="w-16 h-16 rounded-2xl bg-green-400/20 flex items-center justify-center mb-5">
-                                <span className="text-3xl">👨‍🌾</span>
-                            </div>
-                            <h2 className="text-4xl font-black text-white leading-tight mb-3">
-                                {t('register.farmerHeading')}
-                            </h2>
-                            <p className="text-green-200 text-sm leading-relaxed mb-7">
-                                {t('register.farmerDesc')}
-                            </p>
-                        </>
-                    )}
-                    <ul className="space-y-3">
+                {/* ── Why join (laptops) ───────────────────────────────── */}
+                <aside className="hidden max-w-md [text-shadow:0_1px_12px_rgb(1_10_4_/_0.6)] lg:sticky lg:top-28 lg:block lg:pt-10">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/15 bg-farm-night/50">
+                        {role === 'owner'
+                            ? <IndianRupee className="h-6 w-6 text-farm-leaf" aria-hidden="true" />
+                            : <Sprout className="h-6 w-6 text-farm-leaf" aria-hidden="true" />}
+                    </span>
+                    <h2 className="mt-5 font-display text-4xl font-bold leading-tight tracking-tight text-white xl:text-5xl">
+                        {role === 'owner' ? t('register.ownerHeading') : t('register.farmerHeading')}
+                    </h2>
+                    <ul className="mt-6 space-y-3">
                         {perks.map(p => (
                             <li key={p} className="flex items-center gap-3">
-                                <CheckCircle2 className="h-4 w-4 text-green-400 flex-shrink-0" />
-                                <span className="text-green-100 text-sm">{p}</span>
+                                <CheckCircle2 className="h-5 w-5 flex-shrink-0 text-farm-leaf" aria-hidden="true" />
+                                <span className="text-base text-white/90">{p}</span>
                             </li>
                         ))}
                     </ul>
-                </div>
+                </aside>
 
-                <p className="text-green-400 text-xs relative z-10">
-                    {t('register.alreadyHaveAccount')}{' '}
-                    <Link href="/login" className="text-white font-bold hover:underline">{t('auth.signIn')} →</Link>
-                </p>
-            </div>
+                {/* ── The form ─────────────────────────────────────────── */}
+                <div className={cn('w-full max-w-[480px]', AUTH.card)}>
+                    <LanguageQuickBar next="/register" tone="dark" />
 
-            {/* ── Right panel (form) ─────────────────────────────────── */}
-            {/*
-             * The "login page v2" mock's signature is a gradient panel sweeping diagonally behind a dark
-             * card with a glowing edge. That is reproduced here in FarmRent green with a CSS transform
-             * rather than framer-motion: the sweep is decorative, and a new animation dependency is not
-             * worth the bytes on the phones this screen is opened on. It slides when the verification
-             * channel changes, so the motion tracks a real state change instead of running for show.
-             */}
-            <div className="relative flex-1 overflow-y-auto bg-gradient-to-br from-green-950 via-green-900 to-emerald-900">
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-[10%] h-[120%] w-[250%] bg-gradient-to-br from-green-700/40 to-emerald-500/20 transition-transform duration-700 ease-in-out motion-reduce:transition-none"
-                    style={{ transform: `skewX(20deg) translateX(${verifyBy === 'email' ? '10%' : '-70%'})` }}
-                />
-                <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-                    <div className="absolute -top-24 right-0 h-96 w-96 rounded-full bg-yellow-400/10 blur-3xl" />
-                    <div className="absolute bottom-0 left-0 h-80 w-80 rounded-full bg-emerald-400/10 blur-3xl" />
-                </div>
+                    <h1 className="font-display text-2xl font-bold text-white">{t('auth.createAccount')}</h1>
+                    <p className="mb-4 mt-1 text-sm text-white/70">{t('auth.createAccountSubtitle')}</p>
 
-                <div className="relative z-10 min-h-full flex items-start justify-center px-4 py-8 sm:px-5 sm:py-10">
-                    <div
-                        className="w-full max-w-lg rounded-3xl border border-white/15 bg-green-950/40 p-5 backdrop-blur-2xl backdrop-saturate-150 sm:p-7"
-                        style={{
-                            boxShadow:
-                                '0 35px 70px rgba(0,0,0,0.45), inset 0 1.5px 2px rgba(255,255,255,0.22), inset 0 -1px 2px rgba(0,0,0,0.3)',
-                        }}
-                    >
+                    <StepProgress current={verified ? 2 : 1} />
 
-                        {/* Mobile logo + tagline */}
-                        <div className="mb-6 lg:hidden">
-                            <Link href="/" className="flex items-center justify-center gap-2">
-                                <div className="rounded-xl bg-white/10 p-2.5 backdrop-blur">
-                                    <Tractor className="h-7 w-7 text-white" />
-                                </div>
-                                <span className="text-3xl font-black text-white">FarmRent</span>
-                            </Link>
-                        </div>
+                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
 
-                        <LanguageQuickBar next="/register" tone="dark" />
-
-                        <div className="mb-6">
-                            <h1 className="text-3xl font-black text-white">{t('auth.createAccount')}</h1>
-                            <p className="mt-1 text-base text-green-100/90">{t('auth.createAccountSubtitle')}</p>
-                        </div>
-
-                        <StepProgress current={verified ? 2 : 1} />
-
-                        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-
-                            {/* Role selector */}
-                            <div>
-                                <Label className="mb-2 block text-base font-semibold text-green-50">{t('auth.iWantTo')}</Label>
-                                <Controller
-                                    name="role"
-                                    control={control}
-                                    render={({ field }) => (
-                                        <RadioGroup value={field.value} onValueChange={field.onChange} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                            {(['farmer', 'owner'] as const).map(r => (
+                        {/* Role: two compact options side by side, even on a phone */}
+                        <div>
+                            <Label className={AUTH.label}>{t('auth.iWantTo')}</Label>
+                            <Controller
+                                name="role"
+                                control={control}
+                                render={({ field }) => (
+                                    <RadioGroup value={field.value} onValueChange={field.onChange} className="grid grid-cols-2 gap-2">
+                                        {(['farmer', 'owner'] as const).map(r => {
+                                            const on = field.value === r;
+                                            const Icon = r === 'farmer' ? Sprout : Tractor;
+                                            return (
                                                 <label
                                                     key={r}
                                                     htmlFor={`role-${r}`}
-                                                    className={`flex min-h-[72px] items-center gap-3 border-2 rounded-xl p-4 cursor-pointer transition-all ${
-                                                        field.value === r
-                                                            ? 'border-green-400 bg-green-600/20 shadow-sm'
-                                                            : 'border-white/20 bg-white/5 hover:border-green-300 hover:bg-white/10'
-                                                    }`}
+                                                    className={cn(
+                                                        'flex cursor-pointer flex-col gap-1 rounded-xl border p-3 transition-colors',
+                                                        on ? 'border-farm-leaf bg-farm-leaf/10' : 'border-white/10 bg-white/[0.04] hover:border-white/25',
+                                                    )}
                                                 >
                                                     <RadioGroupItem value={r} id={`role-${r}`} className="sr-only" />
-                                                    <span className="text-3xl" aria-hidden="true">{r === 'farmer' ? '👨‍🌾' : '🚜'}</span>
-                                                    <div>
-                                                        <p className="text-base font-bold text-white">
-                                                            {r === 'farmer' ? t('auth.rentEquipment') : t('auth.listEquipment')}
-                                                        </p>
-                                                        <p className="text-base text-green-100/80">
-                                                            {r === 'farmer' ? t('auth.rentMachinesDesc') : t('auth.ownMachinesDesc')}
-                                                        </p>
-                                                    </div>
+                                                    {/* Icon above the title, so the title has the card's full width on a phone. */}
+                                                    <Icon className={cn('mb-1 h-5 w-5', on ? 'text-farm-leaf' : 'text-white/60')} aria-hidden="true" />
+                                                    <span className="text-sm font-semibold leading-tight text-white">
+                                                        {r === 'farmer' ? t('auth.rentEquipment') : t('auth.listEquipment')}
+                                                    </span>
+                                                    <span className="text-xs leading-snug text-white/65">
+                                                        {r === 'farmer' ? t('auth.rentMachinesDesc') : t('auth.ownMachinesDesc')}
+                                                    </span>
                                                 </label>
-                                            ))}
-                                        </RadioGroup>
-                                    )}
-                                />
-                            </div>
+                                            );
+                                        })}
+                                    </RadioGroup>
+                                )}
+                            />
+                        </div>
 
-                            {/* ── Prove who you are: email or mobile, whichever the person can use ── */}
-                            <div className="grid grid-cols-2 gap-2" role="tablist" aria-label={t('auth.iWantTo')}>
-                                <button
-                                    type="button" role="tab" suppressHydrationWarning
-                                    aria-selected={verifyBy === 'email'}
-                                    onClick={() => setVerifyBy('email')}
-                                    className={`flex h-12 items-center justify-center gap-2 rounded-xl border-2 text-base font-bold transition-colors ${
-                                        verifyBy === 'email'
-                                            ? 'border-green-400 bg-green-600 text-white shadow-lg shadow-green-900/50'
-                                            : 'border-white/20 bg-white/5 text-green-50 hover:border-green-300 hover:bg-white/10'
-                                    }`}
-                                >
-                                    <Mail className="h-5 w-5" aria-hidden="true" />
+                        {/* ── Prove who you are: email or mobile, whichever the person can use ── */}
+                        <div className="space-y-4">
+                            <div className={AUTH.tabs} role="tablist" aria-label={t('auth.iWantTo')}>
+                                <button type="button" role="tab" suppressHydrationWarning aria-selected={verifyBy === 'email'}
+                                    onClick={() => setVerifyBy('email')} className={AUTH.tab(verifyBy === 'email')}>
+                                    <Mail className="h-4 w-4" aria-hidden="true" />
                                     {t('auth.verifyByEmail')}
                                 </button>
-                                <button
-                                    type="button" role="tab" suppressHydrationWarning
-                                    aria-selected={verifyBy === 'phone'}
-                                    onClick={() => setVerifyBy('phone')}
-                                    className={`flex h-12 items-center justify-center gap-2 rounded-xl border-2 text-base font-bold transition-colors ${
-                                        verifyBy === 'phone'
-                                            ? 'border-green-400 bg-green-600 text-white shadow-lg shadow-green-900/50'
-                                            : 'border-white/20 bg-white/5 text-green-50 hover:border-green-300 hover:bg-white/10'
-                                    }`}
-                                >
-                                    <Smartphone className="h-5 w-5" aria-hidden="true" />
+                                <button type="button" role="tab" suppressHydrationWarning aria-selected={verifyBy === 'phone'}
+                                    onClick={() => setVerifyBy('phone')} className={AUTH.tab(verifyBy === 'phone')}>
+                                    <Smartphone className="h-4 w-4" aria-hidden="true" />
                                     {t('auth.verifyByPhone')}
                                 </button>
                             </div>
 
                             {verifyBy === 'phone' && (
-                                <div className="space-y-3 rounded-2xl border-2 border-dashed border-white/20 bg-white/5 p-4">
-                                    <div className="flex items-center gap-2">
-                                        <Smartphone className="h-5 w-5 text-green-300" aria-hidden="true" />
-                                        <span className="text-base font-bold text-white">{t('auth.verifyByPhone')}</span>
-                                        {signupToken && (
-                                            <span className="ml-auto flex items-center gap-1 text-sm font-bold text-green-700 bg-green-50 border border-green-200 rounded-full px-2 py-0.5">
-                                                <CheckCircle2 className="h-4 w-4" /> {t('auth.phoneVerifiedBadge')}
-                                            </span>
-                                        )}
+                                <div className="space-y-3">
+                                    <div>
+                                        <div className="mb-1.5 flex items-center justify-between gap-2">
+                                            <Label htmlFor="signup-phone" className="text-sm font-medium text-white/85">{t('auth.phone')}</Label>
+                                            {signupToken && <VerifiedBadge label={t('auth.phoneVerifiedBadge')} />}
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <div className="min-w-0 flex-1">
+                                                <PhoneField
+                                                    id="signup-phone"
+                                                    value={watch('phone') ?? ''}
+                                                    onChange={v => {
+                                                        setValue('phone', v, { shouldDirty: true });
+                                                        setSignupToken(null);
+                                                        setOtpValue('');
+                                                        phoneOtp.reset();
+                                                    }}
+                                                    disabled={!!signupToken || phoneOtp.sent}
+                                                    invalid={!!watch('phone') && !isIndianMobile(watch('phone'))}
+                                                    tone="dark"
+                                                />
+                                            </div>
+                                            {!signupToken && !phoneOtp.sent && (
+                                                <Button
+                                                    type="button"
+                                                    onClick={() => phoneOtp.send(watch('phone'))}
+                                                    disabled={!isIndianMobile(watch('phone') ?? '') || phoneOtp.sending}
+                                                    className={AUTH.action}
+                                                >
+                                                    {phoneOtp.sending ? <Loader2 className="h-5 w-5 animate-spin" /> : t('auth.sendOtp')}
+                                                </Button>
+                                            )}
+                                        </div>
                                     </div>
 
-                                    <PhoneField
-                                        id="signup-phone"
-                                        value={watch('phone') ?? ''}
-                                        onChange={v => {
-                                            setValue('phone', v, { shouldDirty: true });
-                                            setSignupToken(null);
-                                            setOtpValue('');
-                                            phoneOtp.reset();
-                                        }}
-                                        disabled={!!signupToken || phoneOtp.sent}
-                                        invalid={!!watch('phone') && !isIndianMobile(watch('phone'))}
-                                        tone="dark"
-                                    />
-
                                     {!signupToken && phoneOtp.sent && (
-                                        <div className="space-y-2">
+                                        <div>
+                                            <Label className={AUTH.label}>{t('auth.enterOtp')}</Label>
                                             <OtpInput
                                                 value={otpValue}
                                                 onChange={setOtpValue}
@@ -536,259 +476,233 @@ function RegisterInner() {
                                                 tone="dark"
                                             />
                                             {phoneOtp.devOtp && (
-                                                <p className="text-sm text-yellow-300">Dev code: <strong>{phoneOtp.devOtp}</strong></p>
+                                                <p className="mt-2 text-sm text-amber-300">Dev code: <strong>{phoneOtp.devOtp}</strong></p>
                                             )}
+                                            <div className="mt-3 flex gap-2">
+                                                <Button
+                                                    type="button"
+                                                    onClick={() => verifyPhone(otpValue)}
+                                                    disabled={otpValue.length !== OTP_LENGTH || phoneOtp.verifying}
+                                                    className={cn(AUTH.action, 'flex-1')}
+                                                >
+                                                    {phoneOtp.verifying && <Loader2 className="mr-2 h-5 w-5 animate-spin" />}
+                                                    {t('auth.verify')}
+                                                </Button>
+                                                <button
+                                                    type="button"
+                                                    suppressHydrationWarning
+                                                    onClick={() => { setOtpValue(''); phoneOtp.send(watch('phone')); }}
+                                                    disabled={phoneOtp.secondsLeft > 0 || phoneOtp.sending}
+                                                    className="h-11 px-3 text-sm font-semibold text-farm-leaf hover:text-farm-sprout disabled:text-white/40"
+                                                >
+                                                    {phoneOtp.secondsLeft > 0
+                                                        ? t('auth.resendIn', { seconds: phoneOtp.secondsLeft })
+                                                        : t('auth.resendOtp')}
+                                                </button>
+                                            </div>
                                         </div>
                                     )}
 
                                     {phoneOtp.error && (
-                                        <p className="text-red-600 text-sm flex items-center gap-1.5" role="alert">
+                                        <p className="flex items-center gap-1.5 text-sm text-red-300" role="alert">
                                             <AlertCircle className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
                                             {phoneOtp.error}
                                         </p>
                                     )}
+                                </div>
+                            )}
 
-                                    {!signupToken && (
-                                        <div className="flex flex-wrap gap-2">
-                                            {!phoneOtp.sent ? (
+                            {verifyBy === 'email' && (
+                                <div className="space-y-3">
+                                    <div>
+                                        <div className="mb-1.5 flex items-center justify-between gap-2">
+                                            <Label htmlFor="email" className="text-sm font-medium text-white/85">{t('auth.email')}</Label>
+                                            {emailStep === 'verified' && <VerifiedBadge label="Verified" />}
+                                        </div>
+
+                                        {emailStep === 'verified' ? (
+                                            <div className="flex h-11 items-center gap-2 rounded-lg border border-farm-leaf/50 bg-farm-leaf/10 px-3.5">
+                                                <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-farm-leaf" aria-hidden="true" />
+                                                {/* min-w-0 + truncate, or a long address pushes "Change" off a 360px screen */}
+                                                <span className="min-w-0 truncate text-base text-white">{emailVal}</span>
+                                                <button
+                                                    type="button"
+                                                    suppressHydrationWarning
+                                                    onClick={() => { setEmailStep('idle'); setEmailOtpValue(''); setValue('email', '', { shouldDirty: true }); }}
+                                                    className="ml-auto flex-shrink-0 text-sm font-semibold text-farm-leaf hover:text-farm-sprout hover:underline"
+                                                >
+                                                    Change
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <div className="flex gap-2">
+                                                <Input
+                                                    id="email"
+                                                    type="email"
+                                                    placeholder="raju@example.com"
+                                                    {...register('email')}
+                                                    onChange={e => { register('email').onChange(e); if (emailStep !== 'idle') { setEmailStep('idle'); setEmailOtpValue(''); } setEmailOtpError(''); setEmailTaken(false); }}
+                                                    onBlur={e => { register('email').onBlur(e); const v = e.target.value; if (emailDebounceRef.current) clearTimeout(emailDebounceRef.current); emailDebounceRef.current = setTimeout(() => checkEmailAvailability(v), 300); }}
+                                                    disabled={sendingEmail}
+                                                    inputMode="email"
+                                                    autoComplete="email"
+                                                    className={cn(AUTH.input, 'min-w-0 flex-1', errors.email && AUTH.invalid)}
+                                                />
                                                 <Button
                                                     type="button"
-                                                    onClick={() => phoneOtp.send(watch('phone'))}
-                                                    disabled={!isIndianMobile(watch('phone') ?? '') || phoneOtp.sending}
-                                                    className="h-12 rounded-xl bg-green-600 px-5 text-base font-semibold hover:bg-green-500 disabled:opacity-50"
+                                                    onClick={handleSendEmailOTP}
+                                                    disabled={sendingEmail || emailTaken}
+                                                    className={AUTH.action}
                                                 >
-                                                    {phoneOtp.sending && <Loader2 className="h-5 w-5 animate-spin mr-2" />}
-                                                    {t('auth.sendOtp')}
+                                                    {emailStep === 'sending'
+                                                        ? <Loader2 className="h-5 w-5 animate-spin" />
+                                                        : emailStep === 'awaiting_otp' ? 'Resend OTP' : 'Send OTP'}
                                                 </Button>
-                                            ) : (
-                                                <>
-                                                    <Button
-                                                        type="button"
-                                                        onClick={() => verifyPhone(otpValue)}
-                                                        disabled={otpValue.length !== OTP_LENGTH || phoneOtp.verifying}
-                                                        className="h-12 rounded-xl bg-green-600 px-5 text-base font-semibold hover:bg-green-500 disabled:opacity-50"
-                                                    >
-                                                        {phoneOtp.verifying && <Loader2 className="h-5 w-5 animate-spin mr-2" />}
-                                                        {t('auth.verify')}
-                                                    </Button>
-                                                    <button
-                                                        type="button"
-                                                        suppressHydrationWarning
-                                                        onClick={() => { setOtpValue(''); phoneOtp.send(watch('phone')); }}
-                                                        disabled={phoneOtp.secondsLeft > 0 || phoneOtp.sending}
-                                                        className="h-12 px-3 text-base font-semibold text-green-200 hover:text-white hover:underline disabled:text-green-100/40 disabled:no-underline"
-                                                    >
-                                                        {phoneOtp.secondsLeft > 0
-                                                            ? t('auth.resendIn', { seconds: phoneOtp.secondsLeft })
-                                                            : t('auth.resendOtp')}
-                                                    </button>
-                                                </>
-                                            )}
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-
-                            {/* ── Email OTP verification ── */}
-                            {verifyBy === 'email' && (
-                            <div className="space-y-3 rounded-2xl border-2 border-dashed border-white/20 bg-white/5 p-4">
-                                <div className="flex items-center gap-2">
-                                    <Mail className="h-5 w-5 text-green-300" />
-                                    <span className="text-base font-bold text-white">Verify your email</span>
-                                    {emailStep === 'verified' && (
-                                        <span className="ml-auto flex items-center gap-1 text-xs font-bold text-green-600 bg-green-50 border border-green-200 rounded-full px-2 py-0.5">
-                                            <CheckCircle2 className="h-3 w-3" /> Verified
-                                        </span>
-                                    )}
-                                </div>
-
-                                {emailStep === 'verified' ? (
-                                    <div className="flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-green-400 bg-green-600/20 px-3">
-                                        <CheckCircle2 className="h-5 w-5 text-green-600 flex-shrink-0" />
-                                        {/* min-w-0 + truncate, or a long address pushes "Change" off a 360px screen */}
-                                        <span className="min-w-0 truncate text-base font-semibold text-green-100">{emailVal}</span>
-                                        <button
-                                            type="button"
-                                            suppressHydrationWarning
-                                            onClick={() => { setEmailStep('idle'); setEmailOtpValue(''); setValue('email', '', { shouldDirty: true }); }}
-                                            className="ml-auto flex-shrink-0 text-base text-green-200 underline hover:text-white"
-                                        >
-                                            Change
-                                        </button>
-                                    </div>
-                                ) : (
-                                    <>
-                                        <div className="flex gap-2">
-                                            <Input
-                                                id="email"
-                                                type="email"
-                                                placeholder="raju@example.com"
-                                                {...register('email')}
-                                                onChange={e => { register('email').onChange(e); if (emailStep !== 'idle') { setEmailStep('idle'); setEmailOtpValue(''); } setEmailOtpError(''); setEmailTaken(false); }}
-                                                onBlur={e => { register('email').onBlur(e); const v = e.target.value; if (emailDebounceRef.current) clearTimeout(emailDebounceRef.current); emailDebounceRef.current = setTimeout(() => checkEmailAvailability(v), 300); }}
-                                                disabled={emailStep === 'sending' || emailStep === 'verifying'}
-                                                inputMode="email"
-                                                autoComplete="email"
-                                                className={`h-12 min-w-0 flex-1 rounded-xl border-white/20 bg-white/10 text-base text-white placeholder:text-green-100/50 focus-visible:ring-green-300 ${errors.email ? 'border-red-400' : ''}`}
-                                            />
-                                            <Button
-                                                type="button"
-                                                onClick={handleSendEmailOTP}
-                                                disabled={emailStep === 'sending' || emailStep === 'verifying' || emailTaken}
-                                                className="h-12 whitespace-nowrap rounded-xl bg-green-600 px-4 text-base font-semibold hover:bg-green-500 disabled:opacity-50"
-                                            >
-                                                {emailStep === 'sending'
-                                                    ? <Loader2 className="h-5 w-5 animate-spin" />
-                                                    : emailStep === 'awaiting_otp' ? 'Resend OTP' : 'Send OTP'}
-                                            </Button>
-                                        </div>
-                                        <FieldError name="email" />
-                                        {emailTaken && !errors.email && (
-                                            <p className="-mt-1 text-sm text-amber-300">
-                                                This email is already registered.{' '}
-                                                <Link href="/login" className="font-semibold text-white underline">Sign in instead</Link>
-                                            </p>
-                                        )}
-
-                                        {(emailStep === 'awaiting_otp' || emailStep === 'verifying') && (
-                                            <div className="space-y-1.5 pt-1">
-                                                <p className="text-base text-green-100">OTP sent to <strong className="break-words">{emailVal}</strong> — check your inbox</p>
-                                                <div className="flex gap-2">
-                                                    <input
-                                                        type="text"
-                                                        inputMode="numeric"
-                                                        autoComplete="one-time-code"
-                                                        placeholder="Enter 6-digit OTP"
-                                                        value={emailOtpValue}
-                                                        onChange={e => { setEmailOtpValue(e.target.value.replace(/\D/g, '').slice(0, 6)); setEmailOtpError(''); }}
-                                                        maxLength={6}
-                                                        className="h-12 min-w-0 flex-1 rounded-xl border-2 border-white/25 bg-white/10 px-3 font-mono text-base tracking-widest text-white focus:outline-none focus:ring-2 focus:ring-green-300"
-                                                        autoFocus
-                                                    />
-                                                    <Button
-                                                        type="button"
-                                                        onClick={handleVerifyEmailOTP}
-                                                        disabled={emailOtpValue.length !== 6 || emailStep === 'verifying'}
-                                                        className="h-12 rounded-xl bg-green-600 px-5 text-base font-semibold hover:bg-green-500 disabled:opacity-50"
-                                                    >
-                                                        {emailStep === 'verifying' ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Verify'}
-                                                    </Button>
-                                                </div>
                                             </div>
                                         )}
-                                        {emailOtpError && <p className="text-sm text-red-300">{emailOtpError}</p>}
-                                    </>
-                                )}
-                            </div>
-                            )}
-
-                            {/* ── Rest of form (locked until the person is proved, by either channel) ── */}
-                            <div className={`space-y-3 transition-opacity duration-300 ${!verified ? 'opacity-40 pointer-events-none select-none' : ''}`}>
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div className="sm:col-span-2">
-                                        <Label htmlFor="name" className="mb-1.5 block text-base font-semibold text-green-50">{t('auth.name')} *</Label>
-                                        <Input id="name" placeholder="Raju Reddy" {...register('name')} className={fieldCls('name')} />
-                                        <FieldError name="name" />
-                                    </div>
-
-                                    <div className="sm:col-span-2">
-                                        <Label htmlFor="phone" className="mb-1.5 block text-base font-semibold text-green-50">{t('auth.phone')} *</Label>
-                                        <div className={`flex items-center rounded-xl overflow-hidden border ${errors.phone ? 'border-red-400' : 'border-gray-200'} focus-within:ring-2 focus-within:ring-green-500`}>
-                                            <span className="px-3 text-base font-semibold text-gray-700 border-r border-gray-300 bg-gray-100 h-12 flex items-center select-none">+91</span>
-                                            <input
-                                                type="tel"
-                                                inputMode="numeric"
-                                                placeholder="9876543210"
-                                                maxLength={10}
-                                                {...register('phone')}
-                                                onChange={e => { setValue('phone', e.target.value.replace(/\D/g, '').slice(0, 10), { shouldDirty: true }); setPhoneTaken(false); }}
-                                                onBlur={e => { const v = e.target.value.replace(/\D/g, ''); if (phoneDebounceRef.current) clearTimeout(phoneDebounceRef.current); phoneDebounceRef.current = setTimeout(() => checkPhoneAvailability(v), 300); }}
-                                                className="flex-1 min-w-0 px-3 text-base h-12 outline-none bg-transparent"
-                                            />
-                                        </div>
-                                        <FieldError name="phone" />
-                                        {phoneTaken && !errors.phone && (
-                                            <p className="text-amber-600 text-xs mt-1">
-                                                This phone number is already linked to an account.{' '}
-                                                <Link href="/login" className="font-semibold text-white underline">Sign in</Link>
+                                        <FieldError name="email" />
+                                        {emailTaken && !errors.email && (
+                                            <p className="mt-1.5 text-sm text-amber-300">
+                                                This email is already registered.{' '}
+                                                <Link href="/login" className={AUTH.link}>Sign in instead</Link>
                                             </p>
                                         )}
                                     </div>
 
-                                    <div>
-                                        <PincodeField onResolved={handlePincodeResolved} tone="dark" />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="village" className="mb-1.5 block text-base font-semibold text-green-50">{t('auth.village')}</Label>
-                                        <Input id="village" placeholder={t('register.autoFilled')} {...register('village')} className={fieldCls('village')} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="district" className="mb-1.5 block text-base font-semibold text-green-50">{t('auth.district')}</Label>
-                                        <Input id="district" placeholder={t('register.autoFilled')} {...register('district')} className={fieldCls('district')} />
-                                    </div>
-                                    <div>
-                                        <Label htmlFor="state" className="mb-1.5 block text-base font-semibold text-green-50">{t('auth.state')}</Label>
-                                        <Input id="state" placeholder={t('register.autoFilled')} {...register('state')} className={fieldCls('state')} />
-                                    </div>
-
-                                    <div>
-                                        <Label htmlFor="password" className="mb-1.5 block text-base font-semibold text-green-50">{t('auth.passwordLabel')} *</Label>
-                                        <div className="relative">
-                                            <Input id="password" type={showPass ? 'text' : 'password'} placeholder={t('register.passwordPlaceholder')}
-                                                {...register('password', { onChange: e => setPasswordValue(e.target.value) })}
-                                                className={`${fieldCls('password')} pr-14`} />
-                                            <button type="button" suppressHydrationWarning aria-label={showPass ? 'Hide password' : 'Show password'} onClick={() => setShowPass(v => !v)}
-                                                className="absolute right-0 top-0 flex h-12 w-12 items-center justify-center text-green-100/70 hover:text-white">
-                                                {showPass ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                                            </button>
+                                    {(emailStep === 'awaiting_otp' || emailStep === 'verifying') && (
+                                        <div>
+                                            <p className="mb-1.5 text-sm text-white/75">
+                                                OTP sent to <strong className="break-words font-semibold text-white">{emailVal}</strong> — check your inbox
+                                            </p>
+                                            <div className="flex gap-2">
+                                                <Input
+                                                    type="text"
+                                                    inputMode="numeric"
+                                                    autoComplete="one-time-code"
+                                                    placeholder="6-digit code"
+                                                    aria-label="Email verification code"
+                                                    value={emailOtpValue}
+                                                    onChange={e => { setEmailOtpValue(e.target.value.replace(/\D/g, '').slice(0, 6)); setEmailOtpError(''); }}
+                                                    maxLength={6}
+                                                    className={cn(AUTH.input, 'min-w-0 flex-1 font-mono tracking-[0.3em]')}
+                                                    autoFocus
+                                                />
+                                                <Button
+                                                    type="button"
+                                                    onClick={handleVerifyEmailOTP}
+                                                    disabled={emailOtpValue.length !== 6 || emailStep === 'verifying'}
+                                                    className={AUTH.action}
+                                                >
+                                                    {emailStep === 'verifying' ? <Loader2 className="h-5 w-5 animate-spin" /> : 'Verify'}
+                                                </Button>
+                                            </div>
                                         </div>
-                                        <PasswordStrengthBar password={passwordValue} />
-                                        <FieldError name="password" />
-                                    </div>
+                                    )}
+                                    {emailOtpError && <p className="text-sm text-red-300" role="alert">{emailOtpError}</p>}
+                                </div>
+                            )}
+                        </div>
 
-                                    <div>
-                                        <Label htmlFor="confirmPassword" className="mb-1.5 block text-base font-semibold text-green-50">{t('auth.confirmPassword')} *</Label>
-                                        <div className="relative">
-                                            <Input id="confirmPassword" type={showConf ? 'text' : 'password'} placeholder="Re-enter password"
-                                                {...register('confirmPassword')} className={`${fieldCls('confirmPassword')} pr-14`} />
-                                            <button type="button" suppressHydrationWarning aria-label={showConf ? 'Hide password' : 'Show password'} onClick={() => setShowConf(v => !v)}
-                                                className="absolute right-0 top-0 flex h-12 w-12 items-center justify-center text-green-100/70 hover:text-white">
-                                                {showConf ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                                            </button>
-                                        </div>
-                                        <FieldError name="confirmPassword" />
-                                    </div>
+                        {/* ── The rest unlocks once the person is proved, by either channel ── */}
+                        <div className={cn('space-y-4 transition-opacity', !verified && 'pointer-events-none select-none opacity-40')}>
+                            <div>
+                                <Label htmlFor="name" className={AUTH.label}>{t('auth.name')} *</Label>
+                                <Input id="name" placeholder="Raju Reddy" autoComplete="name" {...register('name')} className={fieldCls('name')} />
+                                <FieldError name="name" />
+                            </div>
+
+                            {/* Proved by mobile already? Then the number was entered above and isn't asked again. */}
+                            {verifyBy === 'email' && (
+                                <div>
+                                    <Label htmlFor="phone" className={AUTH.label}>{t('auth.phone')} *</Label>
+                                    <PhoneField
+                                        id="phone"
+                                        value={watch('phone') ?? ''}
+                                        onChange={v => { setValue('phone', v, { shouldDirty: true, shouldValidate: !!errors.phone }); setPhoneTaken(false); }}
+                                        onBlur={v => { if (phoneDebounceRef.current) clearTimeout(phoneDebounceRef.current); phoneDebounceRef.current = setTimeout(() => checkPhoneAvailability(v), 300); }}
+                                        invalid={!!errors.phone}
+                                        tone="dark"
+                                    />
+                                    <FieldError name="phone" />
+                                    {phoneTaken && !errors.phone && (
+                                        <p className="mt-1.5 text-sm text-amber-300">
+                                            This phone number is already linked to an account.{' '}
+                                            <Link href="/login" className={AUTH.link}>Sign in</Link>
+                                        </p>
+                                    )}
+                                </div>
+                            )}
+
+                            {/* Short fields two to a row, even on a phone: the PIN code fills in the other three. */}
+                            <div className="grid grid-cols-2 gap-3">
+                                <PincodeField onResolved={handlePincodeResolved} tone="dark" />
+                                <div>
+                                    <Label htmlFor="village" className={AUTH.label}>{t('auth.village')}</Label>
+                                    <Input id="village" placeholder={t('register.autoFilled')} {...register('village')} className={fieldCls('village')} />
+                                </div>
+                                <div>
+                                    <Label htmlFor="district" className={AUTH.label}>{t('auth.district')}</Label>
+                                    <Input id="district" placeholder={t('register.autoFilled')} {...register('district')} className={fieldCls('district')} />
+                                </div>
+                                <div>
+                                    <Label htmlFor="state" className={AUTH.label}>{t('auth.state')}</Label>
+                                    <Input id="state" placeholder={t('register.autoFilled')} {...register('state')} className={fieldCls('state')} />
                                 </div>
                             </div>
 
-                            <Button
-                                type="submit"
-                                size="lg"
-                                className="h-14 w-full rounded-xl bg-gradient-to-r from-green-600 via-green-500 to-emerald-500 text-lg font-bold text-white shadow-lg shadow-green-900/50 transition-all hover:brightness-110 disabled:opacity-50"
-                                disabled={isSubmitting || !verified}
-                            >
-                                {isSubmitting
-                                    ? <><Loader2 className="h-5 w-5 animate-spin mr-2" />{t('auth.creatingAccount')}</>
-                                    : !verified
-                                    ? (verifyBy === 'email' ? 'Verify email to continue' : 'Verify your number to continue')
-                                    : t(role === 'owner' ? 'auth.createOwnerAccount' : 'auth.createFarmerAccount')}
-                            </Button>
-                        </form>
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
+                                <div>
+                                    <Label htmlFor="password" className={AUTH.label}>{t('auth.passwordLabel')} *</Label>
+                                    <div className="relative">
+                                        <Input id="password" type={showPass ? 'text' : 'password'} autoComplete="new-password" placeholder={t('register.passwordPlaceholder')}
+                                            {...register('password', { onChange: e => setPasswordValue(e.target.value) })}
+                                            className={cn(fieldCls('password'), 'pr-12')} />
+                                        <button type="button" suppressHydrationWarning aria-label={showPass ? 'Hide password' : 'Show password'} onClick={() => setShowPass(v => !v)}
+                                            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-white/60 transition-colors hover:text-white">
+                                            {showPass ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+                                        </button>
+                                    </div>
+                                    <PasswordStrengthBar password={passwordValue} />
+                                    <FieldError name="password" />
+                                </div>
 
-                        <p className="mt-5 text-center text-base text-green-100/90">
-                            {t('auth.alreadyHaveAccount')}{' '}
-                            <Link href="/login" className="font-bold text-green-200 hover:text-white hover:underline">{t('auth.signIn')}</Link>
-                        </p>
+                                <div>
+                                    <Label htmlFor="confirmPassword" className={AUTH.label}>{t('auth.confirmPassword')} *</Label>
+                                    <div className="relative">
+                                        <Input id="confirmPassword" type={showConf ? 'text' : 'password'} autoComplete="new-password" placeholder="Re-enter password"
+                                            {...register('confirmPassword')} className={cn(fieldCls('confirmPassword'), 'pr-12')} />
+                                        <button type="button" suppressHydrationWarning aria-label={showConf ? 'Hide password' : 'Show password'} onClick={() => setShowConf(v => !v)}
+                                            className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-white/60 transition-colors hover:text-white">
+                                            {showConf ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+                                        </button>
+                                    </div>
+                                    <FieldError name="confirmPassword" />
+                                </div>
+                            </div>
+                        </div>
 
-                        <NeedHelpButton tone="dark" />
+                        <Button type="submit" className={AUTH.primary} disabled={isSubmitting || !verified}>
+                            {isSubmitting
+                                ? <><Loader2 className="mr-2 h-5 w-5 animate-spin" />{t('auth.creatingAccount')}</>
+                                : !verified
+                                ? (verifyBy === 'email' ? 'Verify email to continue' : 'Verify your number to continue')
+                                : t(role === 'owner' ? 'auth.createOwnerAccount' : 'auth.createFarmerAccount')}
+                        </Button>
+                    </form>
 
-                        <p className="mt-4 text-center text-sm leading-relaxed text-green-100/70">
-                            {t('register.termsAgreement')}{' '}
-                            <Link href="/" className="underline hover:text-white">{t('register.termsOfService')}</Link>
-                            {' '}{t('register.and')}{' '}
-                            <Link href="/" className="underline hover:text-white">{t('register.privacyPolicy')}</Link>.
-                        </p>
-                    </div>
+                    <p className="mt-4 text-center text-sm text-white/75">
+                        {t('auth.alreadyHaveAccount')}{' '}
+                        <Link href="/login" className={AUTH.link}>{t('auth.signIn')}</Link>
+                    </p>
+
+                    <NeedHelpButton tone="dark" />
+
+                    <p className="mt-4 text-center text-xs leading-relaxed text-white/55">
+                        {t('register.termsAgreement')}{' '}
+                        <Link href="/" className="underline underline-offset-2 hover:text-white">{t('register.termsOfService')}</Link>
+                        {' '}{t('register.and')}{' '}
+                        <Link href="/" className="underline underline-offset-2 hover:text-white">{t('register.privacyPolicy')}</Link>.
+                    </p>
                 </div>
             </div>
         </div>

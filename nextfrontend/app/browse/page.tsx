@@ -9,41 +9,24 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import EquipmentCard, { type EquipmentCardData } from '@/components/EquipmentCard';
-import EmptyState from '@/components/EmptyState';
+import PhotoBackdrop, { ON_PHOTO_CARD } from '@/components/PhotoBackdrop';
 import {
     Search, MapPin, SlidersHorizontal, LayoutGrid, List,
     Map, Loader2, Navigation, X, Star, ChevronDown,
-    ArrowUpDown, Zap,
+    ArrowUpDown, Zap, Tractor,
 } from 'lucide-react';
 import { nodeApi } from '@/lib/api';
 import { useGeolocation } from '@/hooks/useGeolocation';
 import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { cn } from '@/lib/utils';
+import { CATEGORY_IDS } from '@/lib/categories';
+import { BACKDROPS } from '@/lib/photos';
 
 const EquipmentMap = dynamic(() => import('@/components/EquipmentMap'), {
     ssr: false,
-    loading: () => <div className="h-[560px] bg-gray-100 rounded-2xl animate-pulse" />,
+    loading: () => <div className="h-[560px] rounded-2xl bg-farm-night/60" />,
 });
-
-export const CATEGORY_IDS = [
-    { id: '',                  labelKey: 'browse.allEquipment',      emoji: '🏷️' },
-    { id: 'tractor',           labelKey: 'equipment.tractor',        emoji: '🚜' },
-    { id: 'combine-harvester', labelKey: 'equipment.harvester',      emoji: '🌾' },
-    { id: 'rotavator',         labelKey: 'equipment.rotavator',      emoji: '🪚' },
-    { id: 'boom-sprayer',      labelKey: 'equipment.sprayer',        emoji: '🧪' },
-    { id: 'seed-drill',        labelKey: 'equipment.seedDrill',      emoji: '🌱' },
-    { id: 'power-tiller',      labelKey: 'equipment.tiller',         emoji: '🪚' },
-    { id: 'thresher',          labelKey: 'equipment.thresher',       emoji: '🌾' },
-    { id: 'water-pump',        labelKey: 'equipment.waterPump',      emoji: '💧' },
-    { id: 'reaper',            labelKey: 'equipment.reaper',         emoji: '🌾' },
-    { id: 'cultivator',        labelKey: 'equipment.cultivator',     emoji: '🪚' },
-    { id: 'disc-plough',       labelKey: 'equipment.plough',         emoji: '🏗️' },
-    { id: 'transport',         labelKey: 'equipment.transport',      emoji: '🚛' },
-    { id: 'power-equipment',   labelKey: 'equipment.powerEquipment', emoji: '⚡' },
-    { id: 'livestock',         labelKey: 'equipment.livestock',      emoji: '🐄' },
-    { id: 'storage',           labelKey: 'equipment.storage',        emoji: '📦' },
-];
 
 // SORT_OPTIONS labels are set inside BrowseContent using t() to support i18n
 
@@ -62,16 +45,44 @@ const PRICE_PRESETS = [
     { label: 'Above ₹5k',   min: '5000', max: '' },
 ];
 
+// The page sits on a photograph, so every control is a see-through dark surface with white text,
+// and a chosen option is FarmRent's light green.
+const LABEL = 'mb-3 text-xs font-semibold uppercase tracking-wider text-white/60';
+const CHIP = 'rounded-lg border text-xs font-semibold transition-colors';
+const CHIP_ON = 'border-farm-leaf bg-farm-leaf text-farm-night';
+const CHIP_OFF = 'border-white/20 text-white/80 hover:border-farm-leaf/60 hover:text-white';
+const FIELD = 'border-white/15 bg-farm-night/60 text-white placeholder:text-white/55 focus-visible:ring-farm-leaf focus-visible:ring-offset-0';
+const CONTROL = 'border-white/20 bg-farm-night/60 text-white hover:bg-white/10 hover:text-white';
+const FILTER_BADGE = 'gap-1 border border-white/20 bg-farm-night/65 text-white hover:bg-farm-night/65';
+const ON_PHOTO_TEXT = '[text-shadow:0_1px_16px_rgb(1_10_4_/_0.6)]';
+
 function SkeletonCard() {
     return (
-        <div className="bg-white rounded-2xl overflow-hidden border border-gray-100">
-            <Skeleton className="h-44 w-full" />
+        <div className="overflow-hidden rounded-xl border border-white/10 bg-farm-night/55">
+            <Skeleton className="h-44 w-full rounded-none bg-white/10" />
             <div className="p-4 space-y-2.5">
-                <Skeleton className="h-3 w-1/4" />
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-3 w-1/2" />
-                <Skeleton className="h-5 w-1/3 mt-1" />
+                <Skeleton className="h-3 w-1/4 bg-white/10" />
+                <Skeleton className="h-4 w-3/4 bg-white/10" />
+                <Skeleton className="h-3 w-1/2 bg-white/10" />
+                <Skeleton className="h-5 w-1/3 mt-1 bg-white/10" />
             </div>
+        </div>
+    );
+}
+
+function NoResults({ actionLabel, onClear }: { actionLabel: string; onClear: () => void }) {
+    const { t } = useLanguage();
+    return (
+        <div className={cn('flex flex-col items-center rounded-xl px-6 py-16 text-center', ON_PHOTO_CARD)}>
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-farm-leaf/15 text-farm-leaf">
+                <Tractor className="h-6 w-6" aria-hidden="true" />
+            </span>
+            <h3 className="mt-5 font-display text-xl font-semibold text-white">{t('browse.noEquipment')}</h3>
+            <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/75">{t('browse.tryFilters')}</p>
+            <button type="button" onClick={onClear}
+                className="mt-6 inline-flex items-center rounded-lg bg-farm-leaf px-5 py-2.5 text-sm font-bold text-farm-night transition-colors hover:bg-farm-sprout">
+                {actionLabel}
+            </button>
         </div>
     );
 }
@@ -93,17 +104,17 @@ function FilterSidebar({
 }) {
     const { t } = useLanguage();
     return (
-        <aside className="w-64 flex-shrink-0 space-y-5">
+        <aside className="w-64 flex-shrink-0 space-y-5 text-white">
             <div className="flex items-center justify-between">
-                <h3 className="font-bold text-gray-900 flex items-center gap-2">
-                    <SlidersHorizontal className="h-4 w-4 text-green-700" />
+                <h3 className="font-display font-semibold text-white flex items-center gap-2">
+                    <SlidersHorizontal className="h-4 w-4 text-farm-leaf" />
                     {t('browse.filters')}
                     {activeCount > 0 && (
-                        <span className="bg-green-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{activeCount}</span>
+                        <span className="bg-farm-leaf text-farm-night text-[10px] font-bold px-1.5 py-0.5 rounded-full">{activeCount}</span>
                     )}
                 </h3>
                 {activeCount > 0 && (
-                    <button type="button" onClick={onClear} className="text-xs text-red-500 font-semibold hover:text-red-700 flex items-center gap-1">
+                    <button type="button" onClick={onClear} className="text-xs text-white/70 font-semibold hover:text-white flex items-center gap-1">
                         <X className="h-3 w-3" /> {t('browse.clearAll')}
                     </button>
                 )}
@@ -111,18 +122,18 @@ function FilterSidebar({
 
             {/* Category */}
             <div>
-                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">{t('browse.category')}</p>
-                <div className="space-y-1">
+                <p className={LABEL}>{t('browse.category')}</p>
+                <div className="space-y-0.5">
                     {CATEGORY_IDS.map(cat => (
                         <button key={cat.id} type="button"
                             onClick={() => setCategory(cat.id)}
+                            aria-pressed={category === cat.id}
                             className={cn(
-                                'w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm transition-all',
+                                'w-full rounded-lg px-3 py-2 text-left text-sm transition-colors',
                                 category === cat.id
-                                    ? 'bg-primary text-white font-semibold shadow-sm'
-                                    : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
+                                    ? 'bg-farm-leaf font-semibold text-farm-night'
+                                    : 'text-white/80 hover:bg-white/10 hover:text-white'
                             )}>
-                            <span className="text-base leading-none">{cat.emoji}</span>
                             {t(cat.labelKey)}
                         </button>
                     ))}
@@ -130,24 +141,19 @@ function FilterSidebar({
             </div>
 
             {/* Price Range */}
-            <div className="border-t border-gray-100 pt-4">
-                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">{t('browse.pricePerDay')}</p>
+            <div className="border-t border-white/10 pt-4">
+                <p className={LABEL}>{t('browse.pricePerDay')}</p>
                 <div className="flex gap-2 mb-2">
                     <Input type="number" placeholder="Min" value={minPrice} onChange={e => setMinPrice(e.target.value)}
-                        className="h-9 text-sm" />
+                        className={cn('h-9 text-sm', FIELD)} />
                     <Input type="number" placeholder="Max" value={maxPrice} onChange={e => setMaxPrice(e.target.value)}
-                        className="h-9 text-sm" />
+                        className={cn('h-9 text-sm', FIELD)} />
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                     {PRICE_PRESETS.map(p => (
                         <button key={p.label} type="button"
                             onClick={() => { setMinPrice(p.min); setMaxPrice(p.max); }}
-                            className={cn(
-                                'text-[10px] px-2 py-1 rounded-full border font-semibold transition-all',
-                                minPrice === p.min && maxPrice === p.max
-                                    ? 'bg-green-700 text-white border-green-700'
-                                    : 'border-gray-200 text-gray-500 hover:border-green-300 hover:text-green-700'
-                            )}>
+                            className={cn(CHIP, 'px-2 py-1 text-[11px]', minPrice === p.min && maxPrice === p.max ? CHIP_ON : CHIP_OFF)}>
                             {p.label}
                         </button>
                     ))}
@@ -155,18 +161,13 @@ function FilterSidebar({
             </div>
 
             {/* Min Rating */}
-            <div className="border-t border-gray-100 pt-4">
-                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">{t('browse.minRating')}</p>
+            <div className="border-t border-white/10 pt-4">
+                <p className={LABEL}>{t('browse.minRating')}</p>
                 <div className="flex gap-2">
                     {['', '3', '4', '4.5'].map(r => (
                         <button key={r} type="button"
                             onClick={() => setMinRating(r)}
-                            className={cn(
-                                'flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition-all',
-                                minRating === r
-                                    ? 'bg-yellow-400 text-yellow-900 border-yellow-400'
-                                    : 'border-gray-200 text-gray-500 hover:border-yellow-300'
-                            )}>
+                            className={cn(CHIP, 'flex items-center gap-1 px-2.5 py-1.5', minRating === r ? CHIP_ON : CHIP_OFF)}>
                             {r ? <><Star className="h-3 w-3 fill-current" /> {r}+</> : t('browse.any')}
                         </button>
                     ))}
@@ -174,18 +175,13 @@ function FilterSidebar({
             </div>
 
             {/* Search Radius */}
-            <div className="border-t border-gray-100 pt-4">
-                <p className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">{t('browse.searchRadius')}</p>
+            <div className="border-t border-white/10 pt-4">
+                <p className={LABEL}>{t('browse.searchRadius')}</p>
                 <div className="grid grid-cols-3 gap-1.5">
                     {RADIUS_OPTIONS.map(r => (
                         <button key={r.value} type="button"
                             onClick={() => setRadius(r.value)}
-                            className={cn(
-                                'py-1.5 rounded-xl border text-xs font-semibold transition-all',
-                                radius === r.value
-                                    ? 'bg-indigo-600 text-white border-indigo-600'
-                                    : 'border-gray-200 text-gray-500 hover:border-indigo-300'
-                            )}>
+                            className={cn(CHIP, 'py-1.5', radius === r.value ? CHIP_ON : CHIP_OFF)}>
                             {r.label}
                         </button>
                     ))}
@@ -278,11 +274,14 @@ function BrowseContent() {
         ? (geoState.position.address?.district || geoState.position.address?.village || 'Your Location')
         : manualLoc;
 
+    const clearEverything = () => { clearFilters(); setSearch(''); };
+
     return (
         <div className="flex gap-6">
             {/* ── Desktop sidebar ───────────────────────────────────────── */}
             <div className="hidden lg:block">
-                <div className="sticky top-20 bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
+                {/* Scrolls on its own when it is taller than the screen, so the radius buttons stay reachable. */}
+                <div className={cn('sticky top-20 max-h-[calc(100svh-6rem)] overflow-y-auto rounded-xl p-5 [scrollbar-width:thin]', ON_PHOTO_CARD, 'lg:bg-farm-night/60')}>
                     <FilterSidebar
                         category={category} setCategory={setCategory}
                         minPrice={minPrice} setMinPrice={setMinPrice}
@@ -299,27 +298,27 @@ function BrowseContent() {
                 {/* Search + Location bar */}
                 <div className="flex flex-col sm:flex-row gap-3 mb-4">
                     <div className="relative flex-1">
-                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/60" />
                         <Input placeholder={t('browse.locationPlaceholder')}
                             value={locValue}
                             onChange={e => { if (geoState.status === 'resolved') resetLocation(); setManualLoc(e.target.value); }}
-                            className="pl-9 pr-10 h-11 focus-visible:ring-green-600" />
+                            className={cn('pl-9 pr-10 h-11', FIELD)} />
                         <button type="button" onClick={() => geoState.status === 'resolved' ? resetLocation() : requestLocation()}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg hover:bg-gray-100 transition-colors"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg hover:bg-white/10 transition-colors"
                             title={geoState.status === 'resolved' ? 'Clear location' : 'Detect location'}>
                             {geoState.status === 'requesting'
-                                ? <Loader2 className="h-4 w-4 animate-spin text-green-600" />
-                                : <Navigation className={cn('h-4 w-4', geoState.status === 'resolved' ? 'text-green-600' : 'text-gray-400')} />}
+                                ? <Loader2 className="h-4 w-4 animate-spin text-farm-leaf" />
+                                : <Navigation className={cn('h-4 w-4', geoState.status === 'resolved' ? 'text-farm-leaf' : 'text-white/60')} />}
                         </button>
                     </div>
                     <div className="relative flex-[1.5]">
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/60" />
                         <Input placeholder={t('browse.searchPlaceholder')}
                             value={search} onChange={e => setSearch(e.target.value)}
-                            className="pl-9 h-11 focus-visible:ring-green-600" />
+                            className={cn('pl-9 h-11', FIELD)} />
                         {search && (
-                            <button type="button" aria-label="Clear search" onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-gray-100">
-                                <X className="h-3.5 w-3.5 text-gray-400" />
+                            <button type="button" aria-label="Clear search" onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-white/10">
+                                <X className="h-3.5 w-3.5 text-white/60" />
                             </button>
                         )}
                     </div>
@@ -327,11 +326,11 @@ function BrowseContent() {
 
                 {/* Toolbar */}
                 <div className="flex items-center gap-3 mb-5 flex-wrap">
-                    <div className="flex items-center gap-2 text-sm text-gray-500 font-medium flex-1">
+                    <div className={cn('flex items-center gap-2 text-sm text-white/85 font-medium flex-1', ON_PHOTO_TEXT)}>
                         {isLoading ? (
-                            <><Loader2 className="h-3.5 w-3.5 animate-spin text-green-600" /> {t('browse.searching')}</>
+                            <><Loader2 className="h-3.5 w-3.5 animate-spin text-farm-leaf" /> {t('browse.searching')}</>
                         ) : (
-                            <span className="text-gray-900 font-bold">
+                            <span className="text-white font-semibold">
                                 {geoState.status === 'resolved'
                                     ? t('browse.resultsNear', { count: String(total), location: locValue })
                                     : t('browse.results', { count: String(total) })}
@@ -340,27 +339,29 @@ function BrowseContent() {
                     </div>
 
                     {/* Mobile filter toggle */}
-                    <Button variant="outline" size="sm" className="lg:hidden gap-1.5" onClick={() => setShowMobileFilters(true)}>
+                    <Button variant="outline" size="sm" className={cn('lg:hidden gap-1.5', CONTROL)} onClick={() => setShowMobileFilters(true)}>
                         <SlidersHorizontal className="h-4 w-4" />
-                        {t('browse.filters')} {activeFilterCount > 0 && <span className="bg-green-700 text-white text-[10px] rounded-full px-1.5 py-px">{activeFilterCount}</span>}
+                        {t('browse.filters')} {activeFilterCount > 0 && <span className="bg-farm-leaf text-farm-night text-[10px] rounded-full px-1.5 py-px">{activeFilterCount}</span>}
                     </Button>
 
                     {/* Sort */}
                     <Select value={sort} onValueChange={setSort}>
-                        <SelectTrigger className="h-9 w-44 text-sm">
-                            <ArrowUpDown className="h-3.5 w-3.5 mr-1.5 text-gray-400" />
+                        <SelectTrigger className="h-9 w-44 text-sm border-white/15 bg-farm-night/60 text-white focus:ring-farm-leaf focus:ring-offset-0">
+                            <ArrowUpDown className="h-3.5 w-3.5 mr-1.5 text-white/60" />
                             <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
-                            {SORT_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                        <SelectContent className="border-white/15 bg-farm-deep text-white">
+                            {SORT_OPTIONS.map(o => (
+                                <SelectItem key={o.value} value={o.value} className="focus:bg-white/10 focus:text-white">{o.label}</SelectItem>
+                            ))}
                         </SelectContent>
                     </Select>
 
                     {/* View toggle */}
-                    <div className="flex rounded-xl border border-gray-200 overflow-hidden">
+                    <div className="flex rounded-lg border border-white/15 overflow-hidden">
                         {([{ v: 'grid' as const, Icon: LayoutGrid, label: t('browse.gridView') }, { v: 'list' as const, Icon: List, label: t('browse.listView') }, { v: 'map' as const, Icon: Map, label: t('browse.mapView') }]).map(({ v, Icon, label }) => (
-                            <button key={v} type="button" aria-label={label} onClick={() => setView(v)}
-                                className={cn('px-3 py-2 transition-colors', view === v ? 'bg-green-700 text-white' : 'bg-white text-gray-400 hover:bg-gray-50')}>
+                            <button key={v} type="button" aria-label={label} aria-pressed={view === v} onClick={() => setView(v)}
+                                className={cn('px-3 py-2 transition-colors', view === v ? 'bg-farm-leaf text-farm-night' : 'bg-farm-night/60 text-white/70 hover:bg-white/10 hover:text-white')}>
                                 <Icon className="h-4 w-4" />
                             </button>
                         ))}
@@ -370,20 +371,20 @@ function BrowseContent() {
                 {/* Active filter badges */}
                 {activeFilterCount > 0 && (
                     <div className="flex flex-wrap gap-2 mb-4">
-                        {category && <Badge variant="secondary" className="gap-1 bg-green-50 text-green-700 border border-green-200">
-                            {CATEGORY_IDS.find(c => c.id === category)?.emoji} {(() => { const cat = CATEGORY_IDS.find(c => c.id === category); return cat ? t(cat.labelKey) : ''; })()}
+                        {category && <Badge variant="secondary" className={FILTER_BADGE}>
+                            {(() => { const cat = CATEGORY_IDS.find(c => c.id === category); return cat ? t(cat.labelKey) : ''; })()}
                             <button type="button" aria-label="Remove category filter" onClick={() => setCategory('')}><X className="h-3 w-3" /></button>
                         </Badge>}
-                        {(minPrice || maxPrice) && <Badge variant="secondary" className="gap-1 bg-blue-50 text-blue-700 border border-blue-200">
+                        {(minPrice || maxPrice) && <Badge variant="secondary" className={FILTER_BADGE}>
                             ₹{minPrice||'0'} – ₹{maxPrice||'∞'}/day
                             <button type="button" aria-label="Remove price filter" onClick={() => { setMinPrice(''); setMaxPrice(''); }}><X className="h-3 w-3" /></button>
                         </Badge>}
-                        {minRating && <Badge variant="secondary" className="gap-1 bg-yellow-50 text-yellow-700 border border-yellow-200">
-                            <Star className="h-3 w-3 fill-current" /> {minRating}+ stars
+                        {minRating && <Badge variant="secondary" className={FILTER_BADGE}>
+                            <Star className="h-3 w-3 fill-current text-farm-leaf" /> {minRating}+ stars
                             <button type="button" aria-label="Remove rating filter" onClick={() => setMinRating('')}><X className="h-3 w-3" /></button>
                         </Badge>}
-                        {radius !== '50' && <Badge variant="secondary" className="gap-1 bg-indigo-50 text-indigo-700 border border-indigo-200">
-                            <Zap className="h-3 w-3" /> Within {radius} km
+                        {radius !== '50' && <Badge variant="secondary" className={FILTER_BADGE}>
+                            <Zap className="h-3 w-3 text-farm-leaf" /> Within {radius} km
                             <button type="button" aria-label="Remove radius filter" onClick={() => setRadius('50')}><X className="h-3 w-3" /></button>
                         </Badge>}
                     </div>
@@ -392,7 +393,7 @@ function BrowseContent() {
                 {/* Map view */}
                 {view === 'map' && (
                     <div className="relative rounded-2xl overflow-hidden">
-                        {isLoading && <div className="absolute inset-0 z-10 bg-white/60 flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-green-700" /></div>}
+                        {isLoading && <div className="absolute inset-0 z-10 bg-farm-night/50 flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-farm-leaf" /></div>}
                         <EquipmentMap machines={machines as any} />
                     </div>
                 )}
@@ -400,12 +401,11 @@ function BrowseContent() {
                 {/* List view */}
                 {view === 'list' && !isLoading && (
                     machines.length === 0 ? (
-                        <EmptyState icon="🚜" title={t('browse.noEquipment')} description={t('browse.tryFilters')}
-                            action={{ label: t('browse.clearFilters'), onClick: () => { clearFilters(); setSearch(''); } }} />
+                        <NoResults actionLabel={t('browse.clearFilters')} onClear={clearEverything} />
                     ) : (
                         <div className="space-y-3">
                             {machines.map(m => (
-                                <EquipmentCard key={m._id ?? m.id} machine={m} variant="list"
+                                <EquipmentCard key={m._id ?? m.id} machine={m} variant="list" tone="dark"
                                     isFavorited={favIds.includes(m._id ?? m.id ?? '')} />
                             ))}
                         </div>
@@ -419,13 +419,11 @@ function BrowseContent() {
                             {[...Array(12)].map((_, i) => <SkeletonCard key={i} />)}
                         </div>
                     ) : machines.length === 0 ? (
-                        <EmptyState icon="🚜" title={t('browse.noEquipment')}
-                            description={t('browse.tryFilters')}
-                            action={{ label: t('browse.clearAllFilters'), onClick: () => { clearFilters(); setSearch(''); } }} />
+                        <NoResults actionLabel={t('browse.clearAllFilters')} onClear={clearEverything} />
                     ) : (
                         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
                             {machines.map(m => (
-                                <EquipmentCard key={m._id ?? m.id} machine={m} variant="grid"
+                                <EquipmentCard key={m._id ?? m.id} machine={m} variant="grid" tone="dark"
                                     isFavorited={favIds.includes(m._id ?? m.id ?? '')} />
                             ))}
                         </div>
@@ -435,8 +433,8 @@ function BrowseContent() {
                 {/* Load more hint */}
                 {!isLoading && machines.length > 0 && total > machines.length && (
                     <div className="mt-8 text-center">
-                        <p className="text-sm text-gray-400 mb-2">{t('browse.showing', { shown: String(machines.length), total: String(total) })}</p>
-                        <Button variant="outline" className="border-green-200 text-green-700 hover:bg-green-50">
+                        <p className={cn('text-sm text-white/75 mb-2', ON_PHOTO_TEXT)}>{t('browse.showing', { shown: String(machines.length), total: String(total) })}</p>
+                        <Button variant="outline" className={CONTROL}>
                             {t('browse.loadMore')} <ChevronDown className="h-4 w-4 ml-1" />
                         </Button>
                     </div>
@@ -447,10 +445,10 @@ function BrowseContent() {
             {showMobileFilters && (
                 <div className="fixed inset-0 z-50 lg:hidden">
                     <div className="absolute inset-0 bg-black/50" onClick={() => setShowMobileFilters(false)} />
-                    <div className="absolute inset-y-0 left-0 w-80 bg-white shadow-2xl overflow-y-auto">
-                        <div className="sticky top-0 bg-white border-b border-gray-100 px-5 py-4 flex items-center justify-between">
-                            <h3 className="font-bold text-gray-900">{t('browse.filters')}</h3>
-                            <button type="button" aria-label="Close filters" onClick={() => setShowMobileFilters(false)} className="p-2 rounded-lg hover:bg-gray-100">
+                    <div className="absolute inset-y-0 left-0 w-80 max-w-[85vw] bg-farm-deep border-r border-white/10 shadow-2xl overflow-y-auto">
+                        <div className="sticky top-0 z-10 bg-farm-deep border-b border-white/10 px-5 py-4 flex items-center justify-between">
+                            <h3 className="font-display font-semibold text-white">{t('browse.filters')}</h3>
+                            <button type="button" aria-label="Close filters" onClick={() => setShowMobileFilters(false)} className="p-2 rounded-lg text-white hover:bg-white/10">
                                 <X className="h-5 w-5" />
                             </button>
                         </div>
@@ -464,8 +462,8 @@ function BrowseContent() {
                                 onClear={clearFilters} activeCount={activeFilterCount}
                             />
                         </div>
-                        <div className="sticky bottom-0 bg-white border-t border-gray-100 p-4">
-                            <Button className="w-full bg-green-700 hover:bg-green-800" onClick={() => setShowMobileFilters(false)}>
+                        <div className="sticky bottom-0 bg-farm-deep border-t border-white/10 p-4">
+                            <Button className="w-full bg-farm-leaf text-farm-night font-bold hover:bg-farm-sprout" onClick={() => setShowMobileFilters(false)}>
                                 {t('browse.showResults')}
                             </Button>
                         </div>
@@ -479,19 +477,20 @@ function BrowseContent() {
 export default function BrowsePage() {
     const { t } = useLanguage();
     return (
-        <div className="min-h-screen bg-surface">
-            {/* Page header */}
-            <div className="bg-white border-b border-gray-100 shadow-sm">
-                <div className="container mx-auto px-4 lg:px-8 py-6 max-w-screen-xl">
-                    <h1 className="text-2xl lg:text-3xl font-black text-gray-900 mb-0.5">{t('browse.title')}</h1>
-                    <p className="text-gray-500 text-sm">{t('browse.subtitle')}</p>
-                </div>
+        // The photo fills the page behind everything and stays put while the results scroll over it;
+        // clip-path keeps it inside the page. The bottom padding leaves room for the footer's photo to dissolve in.
+        <div className="on-dark relative isolate min-h-screen bg-farm-night pt-16 [clip-path:inset(0)]">
+            <PhotoBackdrop src={BACKDROPS.browse} position="40% 50%" phonePosition="38% 50%" scrim="even" fixed eager />
+
+            <div className="container mx-auto px-4 lg:px-8 pt-8 lg:pt-10 max-w-screen-xl">
+                <h1 className={cn('font-display text-3xl lg:text-4xl font-bold tracking-tight text-white', ON_PHOTO_TEXT)}>{t('browse.title')}</h1>
+                <p className={cn('mt-1 text-sm sm:text-base text-white/90', ON_PHOTO_TEXT)}>{t('browse.subtitle')}</p>
             </div>
 
-            <div className="container mx-auto px-4 lg:px-8 py-6 max-w-screen-xl">
+            <div className="container mx-auto px-4 lg:px-8 pt-6 pb-20 lg:pb-28 max-w-screen-xl">
                 <Suspense fallback={
                     <div className="flex items-center justify-center py-32">
-                        <Loader2 className="h-10 w-10 animate-spin text-green-700" />
+                        <Loader2 className="h-10 w-10 animate-spin text-farm-leaf" />
                     </div>
                 }>
                     <BrowseContent />

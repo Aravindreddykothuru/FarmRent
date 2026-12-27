@@ -11,8 +11,10 @@ import NotificationBell from '@/components/NotificationBell';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
 import { nodeApi } from '@/lib/api';
 import { cn } from '@/lib/utils';
+import { isPhotoPage } from '@/lib/photoPages';
 import { toast } from 'sonner';
 import { useClickOutside } from '@/hooks/useClickOutside';
+
 function useWishlistCount(isAuthenticated: boolean) {
     const [count, setCount] = useState(0);
     useEffect(() => {
@@ -70,13 +72,13 @@ function ProfileDropdown({ user, onLogout }: { user: any; onLogout: () => void }
                 aria-expanded={open}
                 aria-haspopup="true"
                 aria-label="User account menu"
-                className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-gray-100 transition-colors"
+                className="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-white/10 transition-colors"
             >
                 <div className="bg-gradient-to-br from-green-100 to-emerald-200 rounded-full h-8 w-8 flex items-center justify-center text-green-700 font-bold text-sm">
                     {initial}
                 </div>
-                <span className="text-sm font-semibold text-gray-700 hidden lg:block">{user?.name?.split(' ')[0]}</span>
-                <ChevronDown className={cn('h-3.5 w-3.5 text-gray-400 transition-transform', open && 'rotate-180')} />
+                <span className="text-sm font-semibold text-white/90 hidden lg:block">{user?.name?.split(' ')[0]}</span>
+                <ChevronDown className={cn('h-3.5 w-3.5 text-white/60 transition-transform', open && 'rotate-180')} />
             </button>
 
             {open && (
@@ -201,6 +203,19 @@ export default function Navbar() {
     };
 
     const isActive = (href: string) => pathname.startsWith(href);
+    // On photo pages the bar overlaps the page by its full 65px (border included) and is see-through.
+    const overPhoto = isPhotoPage(pathname);
+
+    // At the very top of a photo page the bar has no edge at all, just a shade that fades into the
+    // photo. Once the page moves, it becomes frosted glass so the links stay readable over the content.
+    const [scrolled, setScrolled] = useState(false);
+    useEffect(() => {
+        if (!overPhoto) return;
+        const onScroll = () => setScrolled(window.scrollY > 8);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, [overPhoto]);
 
     const mainLinks = [
         { href: '/browse',       label: t('nav.browse') },
@@ -213,34 +228,37 @@ export default function Navbar() {
 
     return (
         <>
-            <nav className="sticky top-0 z-50 bg-surface/95 backdrop-blur-md border-b border-outline-variant/50 shadow-sm transition-colors duration-200">
+            <nav className={cn('sticky top-0 z-50 border-b',
+                !overPhoto ? 'border-white/10 bg-farm-night'
+                    : scrolled ? '-mb-[65px] border-white/10 bg-farm-night/90 lg:bg-farm-night/55 lg:backdrop-blur-md'
+                    : '-mb-[65px] border-transparent bg-gradient-to-b bg-no-repeat from-farm-night/70 via-farm-night/35 to-transparent')}>
                 <div className="container mx-auto px-4 lg:px-8 max-w-screen-xl">
-                    <div className="flex items-center justify-between h-16 gap-4">
+                    <div className="flex items-center h-16 gap-4">
                         {/* Logo */}
                         <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 group">
-                            <div className="bg-primary rounded-xl p-2 shadow-sm group-hover:bg-primary-container transition-colors">
-                                <Tractor className="h-5 w-5 text-on-primary" />
+                            <div className="bg-farm-green rounded-lg p-2 group-hover:bg-farm-mid transition-colors">
+                                <Tractor className="h-5 w-5 text-white" />
                             </div>
-                            <span className="text-xl font-black text-primary tracking-tight">FarmRent</span>
+                            <span className="font-display text-xl font-bold text-white tracking-tight">FarmRent</span>
                         </Link>
 
                         {/* Desktop nav links */}
-                        <div className="hidden md:flex items-center gap-1">
+                        <div className="hidden md:flex items-center gap-1 ml-auto">
                             {mainLinks.map(link => (
                                 <Link key={link.href} href={link.href}
-                                    className={cn('px-3.5 py-2 rounded-xl text-sm font-semibold transition-all',
+                                    className={cn('px-3 py-2 rounded-lg text-sm font-medium transition-colors',
                                         isActive(link.href)
-                                            ? 'bg-primary-container/15 text-primary border-b-2 border-primary'
-                                            : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-high')}>
+                                            ? 'text-farm-leaf'
+                                            : 'text-white/80 hover:text-white')}>
                                     {link.label}
                                 </Link>
                             ))}
                             {isAuthenticated && (
                                 <Link href={dashboardHref}
-                                    className={cn('px-3.5 py-2 rounded-xl text-sm font-semibold transition-all',
+                                    className={cn('px-3 py-2 rounded-lg text-sm font-medium transition-colors',
                                         isActive('/dashboard')
-                                            ? 'bg-primary-container/15 text-primary border-b-2 border-primary'
-                                            : 'text-on-surface-variant hover:text-primary hover:bg-surface-container-high')}>
+                                            ? 'text-farm-leaf'
+                                            : 'text-white/80 hover:text-white')}>
                                     {t('nav.dashboard')}
                                 </Link>
                             )}
@@ -253,8 +271,8 @@ export default function Navbar() {
                                 <>
                                     {/* Wishlist */}
                                     <Link href="/wishlist" aria-label={`Wishlist${wishlistCount > 0 ? `, ${wishlistCount} items` : ''}`}
-                                        className="relative h-9 w-9 flex items-center justify-center rounded-xl hover:bg-gray-100 transition-colors">
-                                        <Heart className={cn('h-5 w-5', wishlistCount > 0 ? 'text-red-500 fill-red-500' : 'text-gray-500')} />
+                                        className="relative h-9 w-9 flex items-center justify-center rounded-xl hover:bg-white/10 transition-colors">
+                                        <Heart className={cn('h-5 w-5', wishlistCount > 0 ? 'text-red-500 fill-red-500' : 'text-white/75')} />
                                         {wishlistCount > 0 && (
                                             <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[9px] font-black rounded-full h-4 w-4 flex items-center justify-center leading-none">
                                                 {wishlistCount > 9 ? '9+' : wishlistCount}
@@ -268,17 +286,17 @@ export default function Navbar() {
                                 </>
                             ) : (
                                 <>
-                                    <Link href="/login"><Button variant="ghost" size="sm" className="font-semibold">{t('nav.login')}</Button></Link>
-                                    <Link href="/register"><Button size="sm" className="bg-green-700 hover:bg-green-800 font-bold rounded-xl">{t('nav.register')}</Button></Link>
+                                    <Link href="/login" className={cn('px-3 py-2 text-sm font-medium transition-colors', isActive('/login') ? 'text-farm-leaf' : 'text-white/85 hover:text-white')}>{t('nav.login')}</Link>
+                                    <Link href="/register" className="rounded-lg bg-farm-leaf px-4 py-2 text-sm font-bold text-farm-night hover:bg-farm-sprout transition-colors">{t('nav.register')}</Link>
                                 </>
                             )}
                         </div>
 
                         {/* Mobile right: wishlist + hamburger */}
-                        <div className="md:hidden flex items-center gap-1">
+                        <div className="md:hidden flex items-center gap-1 ml-auto">
                             {isAuthenticated && (
-                                <Link href="/wishlist" aria-label="Wishlist" className="relative h-9 w-9 flex items-center justify-center rounded-xl hover:bg-gray-100">
-                                    <Heart className={cn('h-5 w-5', wishlistCount > 0 ? 'text-red-500 fill-red-500' : 'text-gray-500')} />
+                                <Link href="/wishlist" aria-label="Wishlist" className="relative h-9 w-9 flex items-center justify-center rounded-xl hover:bg-white/10">
+                                    <Heart className={cn('h-5 w-5', wishlistCount > 0 ? 'text-red-500 fill-red-500' : 'text-white/75')} />
                                     {wishlistCount > 0 && (
                                         <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[9px] font-black rounded-full h-4 w-4 flex items-center justify-center">
                                             {wishlistCount > 9 ? '9+' : wishlistCount}
@@ -287,7 +305,7 @@ export default function Navbar() {
                                 </Link>
                             )}
                             <button type="button" suppressHydrationWarning aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-                                className="h-9 w-9 flex items-center justify-center rounded-xl hover:bg-gray-100 transition-colors"
+                                className="h-9 w-9 flex items-center justify-center rounded-xl text-white hover:bg-white/10 transition-colors"
                                 onClick={() => setMobileOpen(!mobileOpen)}>
                                 {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
                             </button>
@@ -296,30 +314,30 @@ export default function Navbar() {
                 </div>
             </nav>
 
-            {/* Mobile drawer overlay */}
+            {/* Mobile drawer overlay: above the navbar (z-50), which is see-through on photo pages */}
             {mobileOpen && (
-                <div className="fixed inset-0 z-40 md:hidden">
-                    <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
-                    <div className="absolute inset-y-0 right-0 w-72 bg-white shadow-2xl flex flex-col">
+                <div className="fixed inset-0 z-[60] md:hidden">
+                    <div className="absolute inset-0 bg-black/50" onClick={() => setMobileOpen(false)} />
+                    <div className="absolute inset-y-0 right-0 w-72 max-w-[85vw] bg-farm-deep border-l border-white/10 text-white shadow-2xl flex flex-col">
                         {/* Drawer header */}
-                        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-                            <span className="font-black text-green-700 text-lg">FarmRent</span>
+                        <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
+                            <span className="font-display font-bold text-white text-lg">FarmRent</span>
                             <button type="button" suppressHydrationWarning aria-label="Close menu"
                                 onClick={() => setMobileOpen(false)}
-                                className="h-8 w-8 flex items-center justify-center rounded-xl hover:bg-gray-100">
+                                className="h-8 w-8 flex items-center justify-center rounded-xl hover:bg-white/10">
                                 <X className="h-5 w-5" />
                             </button>
                         </div>
 
                         {/* User info */}
                         {isAuthenticated && user && (
-                            <div className="px-5 py-4 border-b border-gray-100 flex items-center gap-3">
+                            <div className="px-5 py-4 border-b border-white/10 flex items-center gap-3">
                                 <div className="bg-gradient-to-br from-green-100 to-emerald-200 rounded-full h-10 w-10 flex items-center justify-center text-green-700 font-bold">
                                     {user.name?.[0]?.toUpperCase()}
                                 </div>
                                 <div>
-                                    <p className="font-bold text-gray-900 text-sm">{user.name}</p>
-                                    <p className="text-xs text-gray-400 capitalize">{user.role}</p>
+                                    <p className="font-bold text-white text-sm">{user.name}</p>
+                                    <p className="text-xs text-white/60 capitalize">{user.role}</p>
                                 </div>
                             </div>
                         )}
@@ -329,7 +347,7 @@ export default function Navbar() {
                             {mainLinks.map(link => (
                                 <Link key={link.href} href={link.href} onClick={() => setMobileOpen(false)}
                                     className={cn('flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold transition-colors',
-                                        isActive(link.href) ? 'bg-green-50 text-green-700' : 'text-gray-700 hover:bg-gray-50')}>
+                                        isActive(link.href) ? 'bg-farm-leaf/15 text-farm-leaf' : 'text-white/85 hover:bg-white/10')}>
                                     {link.label}
                                 </Link>
                             ))}
@@ -337,72 +355,72 @@ export default function Navbar() {
                                 <>
                                     <Link href={dashboardHref} onClick={() => setMobileOpen(false)}
                                         className={cn('flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold',
-                                            isActive('/dashboard') ? 'bg-green-50 text-green-700' : 'text-gray-700 hover:bg-gray-50')}>
+                                            isActive('/dashboard') ? 'bg-farm-leaf/15 text-farm-leaf' : 'text-white/85 hover:bg-white/10')}>
                                         <LayoutDashboard className="h-4 w-4" /> {t('nav.dashboard')}
                                     </Link>
                                     <Link href="/bookings" onClick={() => setMobileOpen(false)}
-                                        className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                                        className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-white/85 hover:bg-white/10">
                                         <BookOpen className="h-4 w-4 text-blue-600" /> {t('nav.bookings')}
                                     </Link>
                                     <Link href="/chats" onClick={() => setMobileOpen(false)}
                                         className={cn('flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold',
-                                            isActive('/chats') ? 'bg-green-50 text-green-700' : 'text-gray-700 hover:bg-gray-50')}>
+                                            isActive('/chats') ? 'bg-farm-leaf/15 text-farm-leaf' : 'text-white/85 hover:bg-white/10')}>
                                         <MessageSquare className="h-4 w-4 text-green-600" /> {t('nav.messages')}
                                     </Link>
                                     <Link href="/wallet" onClick={() => setMobileOpen(false)}
                                         className={cn('flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold',
-                                            isActive('/wallet') ? 'bg-green-50 text-green-700' : 'text-gray-700 hover:bg-gray-50')}>
+                                            isActive('/wallet') ? 'bg-farm-leaf/15 text-farm-leaf' : 'text-white/85 hover:bg-white/10')}>
                                         <Wallet className="h-4 w-4 text-yellow-600" /> FarmWallet
                                     </Link>
                                     <Link href="/notifications" onClick={() => setMobileOpen(false)}
                                         className={cn('flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold',
-                                            isActive('/notifications') ? 'bg-green-50 text-green-700' : 'text-gray-700 hover:bg-gray-50')}>
+                                            isActive('/notifications') ? 'bg-farm-leaf/15 text-farm-leaf' : 'text-white/85 hover:bg-white/10')}>
                                         <Bell className="h-4 w-4 text-purple-600" /> Notifications
                                     </Link>
                                     <Link href="/wishlist" onClick={() => setMobileOpen(false)}
-                                        className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                                        className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-white/85 hover:bg-white/10">
                                         <Heart className="h-4 w-4 text-red-500" /> {t('nav.wishlist')}
                                         {wishlistCount > 0 && (
                                             <span className="ml-auto bg-red-500 text-white text-[10px] font-bold rounded-full px-1.5 py-px">{wishlistCount}</span>
                                         )}
                                     </Link>
                                     <Link href="/offers" onClick={() => setMobileOpen(false)}
-                                        className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                                        className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-white/85 hover:bg-white/10">
                                         <Tag className="h-4 w-4 text-indigo-600" /> {t('nav.offers')}
                                     </Link>
                                     {user?.role === 'owner' && (
                                         <Link href="/add-equipment" onClick={() => setMobileOpen(false)}
-                                            className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">
+                                            className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-white/85 hover:bg-white/10">
                                             <PlusCircle className="h-4 w-4 text-emerald-600" /> {t('nav.addEquipment')}
                                         </Link>
                                     )}
                                     <Link href="/dashboard/profile" onClick={() => setMobileOpen(false)}
-                                        className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-gray-700 hover:bg-gray-50">
-                                        <Settings className="h-4 w-4 text-gray-500" /> {t('nav.settings')}
+                                        className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-semibold text-white/85 hover:bg-white/10">
+                                        <Settings className="h-4 w-4 text-white/60" /> {t('nav.settings')}
                                     </Link>
                                 </>
                             )}
                         </div>
 
                         {/* Language switcher (mobile) */}
-                        <div className="px-4 pb-2 border-t border-gray-100 pt-3">
+                        <div className="px-4 pb-2 border-t border-white/10 pt-3">
                             <LanguageSwitcher />
                         </div>
 
                         {/* Bottom auth */}
-                        <div className="px-4 py-4 border-t border-gray-100">
+                        <div className="px-4 py-4 border-t border-white/10">
                             {isAuthenticated ? (
                                 <button type="button" suppressHydrationWarning onClick={handleLogout}
-                                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-red-200 text-red-600 text-sm font-bold hover:bg-red-50 transition-colors">
+                                    className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-red-300/40 text-red-300 text-sm font-bold hover:bg-red-500/10 transition-colors">
                                     <LogOut className="h-4 w-4" /> {t('nav.logout')}
                                 </button>
                             ) : (
                                 <div className="flex gap-2">
                                     <Link href="/login" className="flex-1" onClick={() => setMobileOpen(false)}>
-                                        <Button variant="outline" className="w-full font-semibold">{t('nav.login')}</Button>
+                                        <Button variant="outline" className="w-full border-white/20 bg-transparent font-semibold text-white hover:bg-white/10 hover:text-white">{t('nav.login')}</Button>
                                     </Link>
                                     <Link href="/register" className="flex-1" onClick={() => setMobileOpen(false)}>
-                                        <Button className="w-full bg-green-700 hover:bg-green-800 font-bold">{t('nav.register')}</Button>
+                                        <Button className="w-full bg-farm-leaf text-farm-night hover:bg-farm-sprout font-bold">{t('nav.register')}</Button>
                                     </Link>
                                 </div>
                             )}

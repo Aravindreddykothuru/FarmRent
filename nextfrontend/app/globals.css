@@ -63,6 +63,10 @@
 
 /* ── Base ─────────────────────────────────────────────────────────────────── */
 html {
+  /* Night green behind the page: what shows when a phone over-scrolls past the top or bottom
+     (and on app launch), so it never flashes white next to the dark navbar and footer. */
+  background-color: #010a04;
+  scrollbar-color: #2e7d32 #010a04;
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -71,19 +75,36 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
 }
+
+/* Headings use the display face (Space Grotesk); body copy stays in Inter. */
+h1, h2, h3 {
+  font-family: var(--font-display), var(--font-inter), system-ui, sans-serif;
+}
+
+/* How far one photo section dissolves into the next (see PhotoBackdrop's `seam`). Every photo
+   section keeps at least this much padding at its bottom, so the dissolve never covers content. */
+:root { --seam: 4rem; }
+@media (min-width: 1024px) { :root { --seam: 6rem; } }
 
 /* ── Custom scrollbar ─────────────────────────────────────────────────────── */
 ::-webkit-scrollbar               { width: 6px; height: 6px; }
-::-webkit-scrollbar-track         { background: #ebefe5; }
-::-webkit-scrollbar-thumb         { background: #0d631b; border-radius: 99px; }
-::-webkit-scrollbar-thumb:hover   { background: #2e7d32; }
+::-webkit-scrollbar-track         { background: #010a04; }
+::-webkit-scrollbar-thumb         { background: #2e7d32; border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover   { background: #88d982; }
 
 /* ── Focus ring ───────────────────────────────────────────────────────────── */
 *:focus-visible {
   outline: 2px solid #0d631b;
   outline-offset: 2px;
+}
+
+/* On the dark pages, bars and footer the dark-green ring would vanish: use the light green there. */
+.on-dark *:focus-visible,
+nav *:focus-visible,
+footer *:focus-visible {
+  outline-color: #88d982;
 }
 
 /* ── Stitch Ambient Elevation Cards ────────────────────────────────────────── */
@@ -92,11 +113,10 @@ body {
   border-radius: 1rem;
   border: 1px solid #e0e4da;
   box-shadow: 0 4px 20px -2px rgba(13, 99, 27, 0.05);
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .stitch-card:hover {
-  transform: translateY(-3px);
   box-shadow: 0 12px 30px -4px rgba(13, 99, 27, 0.12);
   border-color: #bfcaba;
 }
@@ -133,10 +153,43 @@ body {
 .animate-fade-in-up  { animation: fadeInUp 0.55s ease-out both; }
 .animate-fade-in     { animation: fadeIn   0.4s  ease-out both; }
 
+/* The Farm Assistant panel rises a few pixels as it opens. */
+@keyframes assistant-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+.assistant-in { animation: assistant-in 180ms cubic-bezier(.2, .8, .2, 1) both; }
+
 .animation-delay-100 { animation-delay: 0.10s; }
 .animation-delay-200 { animation-delay: 0.20s; }
 .animation-delay-300 { animation-delay: 0.30s; }
 .animation-delay-400 { animation-delay: 0.40s; }
+
+/* People who ask their phone for less motion get none: no fades, slides or spins for show. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Autofill on dark fields ─────────────────────────────────────────────────
+   Chrome paints autofilled inputs light blue-white, which turns the see-through sign-in and register
+   fields (white text on bg-white/10) into bright boxes. Clipping the background to the text hides
+   Chrome's fill, and the inset shadow redraws the same 10% white wash, so an autofilled field looks
+   like the others. Light inputs (dark text) are left alone. */
+input.text-white:-webkit-autofill,
+input.text-white:-webkit-autofill:hover,
+input.text-white:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-box-shadow: inset 0 0 0 1000px rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1000px rgb(255 255 255 / 0.1);
+  caret-color: #fff;
+}
 
 /* ── Shimmer skeleton ─────────────────────────────────────────────────────── */
 .shimmer {

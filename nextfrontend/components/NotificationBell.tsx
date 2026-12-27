@@ -92,10 +92,10 @@ export default function NotificationBell() {
             <button
                 type="button"
                 onClick={() => { setOpen(o => !o); if (!open) fetchNotifs(); }}
-                className="relative p-2 rounded-full hover:bg-gray-100 transition-colors"
+                className="relative p-2 rounded-full hover:bg-white/10 transition-colors"
                 aria-label="Notifications"
             >
-                <Bell className="h-5 w-5 text-gray-600" />
+                <Bell className="h-5 w-5 text-white/80" />
                 {unreadCount > 0 && (
                     <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center leading-none">
                         {unreadCount > 9 ? '9+' : unreadCount}

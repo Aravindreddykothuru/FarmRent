@@ -1,44 +1,85 @@
 'use client';
 
-import { useCallback, useRef } from 'react';
-import { useLanguage } from '@/context/LanguageContext';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { speakable, speechChunks } from '@/lib/speech';
 
-const SPEECH_LOCALE: Record<string, string> = {
-    en: 'en-IN', hi: 'hi-IN', kn: 'kn-IN', te: 'te-IN',
-    ta: 'ta-IN', mr: 'mr-IN', pa: 'pa-IN', bn: 'bn-IN',
-    gu: 'gu-IN', ml: 'ml-IN', raj: 'hi-IN', or: 'or-IN',
-};
-
+/**
+ * Text to speech with the phone's own voices. Android ships Google voices for Hindi, Telugu, Tamil, Kannada,
+ * Malayalam, Marathi, Bengali, Gujarati and more; when a language has no installed voice the text is still handed
+ * to the engine with the right language tag, which on most phones picks the matching voice itself.
+ */
 export function useVoice() {
-    const { lang } = useLanguage();
-    const utterRef = useRef<SpeechSynthesisUtterance | null>(null);
+    const [speaking, setSpeaking] = useState(false);
+    const [supported, setSupported] = useState(false);
+    const voicesRef = useRef<SpeechSynthesisVoice[]>([]);
+    const runRef = useRef(0);
 
-    const speak = useCallback((text: string, overrideLang?: string) => {
+    useEffect(() => {
         if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-
-        window.speechSynthesis.cancel();
-
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = SPEECH_LOCALE[overrideLang ?? lang] ?? 'en-IN';
-        utter.rate = 0.9;
-        utter.pitch = 1;
-
-        // Try to find a matching voice
-        const voices = window.speechSynthesis.getVoices();
-        const match = voices.find(v => v.lang.startsWith(utter.lang.split('-')[0]));
-        if (match) utter.voice = match;
-
-        utterRef.current = utter;
-        window.speechSynthesis.speak(utter);
-    }, [lang]);
-
-    const stop = useCallback(() => {
-        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-        }
+        setSupported(true);
+        const synth = window.speechSynthesis;
+        // Voices load asynchronously; Chrome returns an empty list until this event fires.
+        const load = () => {
+            voicesRef.current = synth.getVoices();
+        };
+        load();
+        synth.addEventListener('voiceschanged', load);
+        return () => {
+            synth.removeEventListener('voiceschanged', load);
+            synth.cancel();
+        };
     }, []);
 
-    const isSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
+    const voiceFor = useCallback((locale: string) => {
+        const wanted = locale.toLowerCase();
+        const base = wanted.split('-')[0];
+        const voices = voicesRef.current;
+        const tag = (v: SpeechSynthesisVoice) => v.lang.toLowerCase().replace('_', '-');
+        return (
+            voices.find((v) => tag(v) === wanted && v.localService) ??
+            voices.find((v) => tag(v) === wanted) ??
+            voices.find((v) => tag(v).split('-')[0] === base) ??
+            null
+        );
+    }, []);
 
-    return { speak, stop, isSupported };
+    const stop = useCallback(() => {
+        runRef.current += 1;
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+        setSpeaking(false);
+    }, []);
+
+    /** Reads `text` aloud in `locale` (for example "te-IN"); `onDone` runs when it finishes, not when stopped. */
+    const speak = useCallback(
+        (text: string, locale: string, onDone?: () => void) => {
+            if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+            const synth = window.speechSynthesis;
+            synth.cancel();
+            const chunks = speechChunks(speakable(text));
+            if (!chunks.length) return;
+
+            const run = ++runRef.current;
+            const voice = voiceFor(locale);
+            setSpeaking(true);
+            chunks.forEach((chunk, i) => {
+                const utter = new SpeechSynthesisUtterance(chunk);
+                utter.lang = voice?.lang.replace('_', '-') ?? locale;
+                if (voice) utter.voice = voice;
+                utter.rate = 0.95;
+                if (i === chunks.length - 1) {
+                    const finish = (completed: boolean) => {
+                        if (runRef.current !== run) return;
+                        setSpeaking(false);
+                        if (completed) onDone?.();
+                    };
+                    utter.onend = () => finish(true);
+                    utter.onerror = () => finish(false);
+                }
+                synth.speak(utter);
+            });
+        },
+        [voiceFor],
+    );
+
+    return { speak, stop, speaking, isSupported: supported };
 }

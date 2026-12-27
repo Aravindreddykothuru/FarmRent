@@ -206,19 +206,19 @@ export default function LanguageSwitcher() {
             <button
                 type="button"
                 onClick={() => setOpen(v => !v)}
-                className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+                className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors"
                 aria-label="Select language"
             >
-                <Globe className="h-4 w-4 text-gray-500" />
+                <Globe className="h-4 w-4 text-white/70" />
                 <span className="hidden sm:block max-w-[72px] truncate text-sm">
                     {currentLanguage.name}
                 </span>
-                <ChevronDown className={cn('h-3 w-3 text-gray-400 transition-transform', open && 'rotate-180')} />
+                <ChevronDown className={cn('h-3 w-3 text-white/60 transition-transform', open && 'rotate-180')} />
             </button>
 
             {open && (
-                <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50 max-h-80 overflow-y-auto">
-                    <p className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                <div className="absolute right-0 top-full mt-2 w-64 bg-farm-deep text-white rounded-2xl shadow-xl border border-white/10 py-2 z-50 max-h-80 overflow-y-auto">
+                    <p className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-white/50">
                         Language / भाषा
                     </p>
                     {LANGUAGES.map(l => (
@@ -227,15 +227,15 @@ export default function LanguageSwitcher() {
                             type="button"
                             onClick={() => pick(l.code)}
                             className={cn(
-                                'w-full flex items-center justify-between gap-2 px-3 py-2 text-sm transition-colors hover:bg-gray-50',
-                                lang === l.code && 'bg-green-50 text-green-700'
+                                'w-full flex items-center justify-between gap-2 px-3 py-2 text-sm transition-colors hover:bg-white/10',
+                                lang === l.code && 'bg-farm-leaf/15 text-farm-leaf'
                             )}
                         >
                             <div className="flex items-center gap-2 min-w-0">
                                 <span className="font-semibold truncate">{l.name}</span>
-                                <span className="text-xs text-gray-400 shrink-0">{l.english}</span>
+                                <span className="text-xs text-white/50 shrink-0">{l.english}</span>
                             </div>
-                            {lang === l.code && <Check className="h-3.5 w-3.5 text-green-600 shrink-0" />}
+                            {lang === l.code && <Check className="h-3.5 w-3.5 text-farm-leaf shrink-0" />}
                         </button>
                     ))}
                 </div>
