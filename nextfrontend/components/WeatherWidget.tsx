@@ -73,9 +73,14 @@ export default function WeatherWidget({ latitude, longitude, district }: Weather
             `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum` +
             `&timezone=Asia%2FKolkata&forecast_days=5`;
 
+        // Open-Meteo answers a rate limit or bad request with an error body ({ error, reason }), not a forecast.
+        // Anything without both blocks hides the widget instead of crashing the dashboard.
         fetch(url)
-            .then(r => r.json())
-            .then((d: OmWeather) => { setWeather(d); setLoading(false); })
+            .then(r => (r.ok ? r.json() : null))
+            .then((d: Partial<OmWeather> | null) => {
+                setWeather(d?.current && d?.daily ? (d as OmWeather) : null);
+                setLoading(false);
+            })
             .catch(() => setLoading(false));
     }, [lat, lng]);
 
